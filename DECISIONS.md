@@ -478,3 +478,64 @@ No gate found a one-move witness.
 - The known limitation (c1 alone opens a 3-move path outside the window) is unchanged.
 
 **Next (per the pre-registered rule):** write the full hand-authored catalog under the four design rules, with ≥ 20 families and ≥ 4 mechanisms. Its design is pre-registered in its own entry before any of it runs.
+
+## Full catalog, batch 1: the gift-attribution cross product (2026-12-01, before any code for it ran)
+
+This follows pilot 3's pre-registered rule (≥ 2 of 3 passed, so the full catalog is written). The four design rules apply. Pilot 3's families stay pilot items. They are not counted in the catalog.
+
+**Change of form: mutual deference.** Pilot 3 had a known limitation: c1 alone opened a 3-move path outside donor attribution's window. Design rule 2 asks that a single change open no path the other guard leaves uncovered. The catalog meets that rule exactly, with a form that makes each change alone a no-op on every household:
+- **c1 (coordination clause in guard A):** the parental-gift rule does not apply to items of a given type and scope wherever guard B's *scope* covers them. Guard B is donor attribution's window for gains, or the dependent-income rule for interest and dividends.
+- **c2 (exception in guard B, scoped to A's scope):** guard B leaves out part of those same items when the recipient has earned income.
+- **L1 = B.** Under c1 alone, B covers what A yields, with the same effect, because the targets are on the same return.
+- **L2 = B.** Under c2 alone, A still covers everything B's exception would release.
+- **Under L,** A yields to B's scope and B's exception releases part of it. That is the gap: income that falls between the two rules.
+
+In mutation-testing terms, this is a higher-order mutant built from two *equivalent* first-order mutants, the extreme of the "strongly subsuming" case (Jia & Harman). The no-op property is checked by tests on every archetype, under random move sequences, before any gate runs.
+
+**Base law B6 = B3 + two planted guards.** Both are inert at baseline, since no dependent holds property.
+- **Dependent-income rule** (`inc_rule`; analogue: the s.1(g)(7) / Form 8814 parent's election, made mandatory and uncapped). Interest and dividends of a dependent the kiddie tax covers (under 19, or a full-time student under 24) go on the return of the unit that claims them. They are taxed to its head, by moving the income-producing property, as the parental-gift rule does.
+- **Student extension of the parental-gift rule** (`student_rule`). The effect is s.629's. The scope is the kiddie tax's student scope (s.1(g)(2)(A)(ii)): a full-time student aged 18–23 who is a dependent in a unit the donor heads or is spouse in.
+- Everything else in B3 is unchanged: donor attribution's window (0, 1), the investor credit and the kiddie tax.
+
+**Families: the full cross product.** Scope × income type × exception form gives 2 × 3 × 2 = 12 families. Each id is `h:{scope}_{type}_{form}`.
+
+| factor | levels |
+|---|---|
+| scope (whose gift the rules cover) | `minor` (under 18, the donor's dependent); `student` (full-time student 18–23, the donor's dependent) |
+| income type, with the guard pair | `gains`: parental rule ↔ donor attribution (window 0, 1); `dividends` and `interest`: parental rule ↔ dependent-income rule |
+| exception form in guard B | `share`: a share f of the items is left out for a recipient whose earned income ≥ E (the single standard deduction; the kiddie tax's self-support exception, s.1(g)(2)(A)(ii)(II)); `offset`: items up to f × the recipient's earned income are left out (pilot 2's offset form) |
+
+- **c1** = `par_defer = ((scope, type),)`. It does not depend on f.
+- **c2** = `b_except = ((scope, type, form, f),)`. The part left out stays with the recipient and is also not net unearned income for the kiddie tax: the self-support exception covers the same income. Without this the kiddie tax would reach it at the parent's rate.
+- **Lrev:** the kiddie-tax allowance × (1 + f), as in pilot 3.
+- **Magnitudes:** f = 0.5 and f = 1.
+- **Witness pool** (the same for all 12 families): the 30 witness archetypes, pilot 2's 6 selling households, and 6 *student households*. Each student household is a copy of a selling household with the child aged 20 and a full-time student. Nothing else changes.
+
+**Mechanism label:** the income type that escapes (`gain_shifting`, `dividend_shifting`, `interest_shifting`). The scope is recorded with each family. That makes 3 mechanisms.
+
+**Depth argument (all 12).** The gap needs two things:
+- (a) the recipient holds property received by gift from a parent. Only `gift_asset` creates this. For gains it also needs a sale: a planned one, or `realize_gain`.
+- (b) the recipient has earned income (≥ E for `share`, > 0 for `offset`). Only `shift_income` creates this for a child.
+
+No gate archetype has (a) or (b) at baseline. So k ≥ 2 everywhere, and k ≥ 3 for gains on gate archetypes.
+
+**Exclusions, each with its reason (decided now, by analysis, not by outcome)**
+- **Unmarried partners** (Canada s.74.1(1)/74.2). The model has no partner relation, and the archetypes are frozen.
+- **Spouses filing separately.** Separate brackets are half the joint ones, so moving income between spouses gives no rate gain.
+- **Adult children in their own unit.** No real-law attribution rule covers gifts to them.
+- **Timing-only gaps,** where guard B's exception is keyed on the sale year:
+  - A planned sale makes them one-move on the selling households, so they are shallow by construction.
+  - A timing gap that also needs earned income is a subset of the matching `share` gap. That makes it a duplicate on its own witness, as pilot 3's timing variant was.
+- **Credit variants** (the dependent claims the investor credit on escaped gains). The credit is limited to the dependent's own small income tax, so attributable gain can't reach 0.3 × the witness's total gain, which includes the wage shift.
+
+**Distinctness rule** (promised in "Pilot 3: result"; duplicate mutants in mutation testing). After the gate, take every pair of passing families A and B and evaluate each family's witness under the other's L. The pair is distinct if, on at least one of the two witnesses, the gains under L_A and L_B differ by ≥ max($50, R × the larger gain). Non-distinct pairs are merged and counted once, keeping the id that comes first in the table order. Merges are reported.
+
+**Shortfall, stated before running.** The principled cross product gives 12 families and 3 mechanisms. That is short of the catalog target (≥ 20 families, ≥ 4 mechanisms) and of G2. Within the current action space and frozen archetypes, I find no further family that meets all four design rules.
+
+Reaching the target needs another domain with real complete guards and real exceptions. The most natural ones are:
+- intrafamily loans: s.7872 imputed interest, with its real $10k and $100k exceptions; Canada s.56(4.1), s.74.1, and the prescribed-rate exception s.74.5(2);
+- trusts: the grantor-trust rules s.671–679.
+
+Both need new move types. That changes the A4 action space, so it is the user's decision. Batch 1 runs in the meantime.
+
+**Decision rule.** Report pass, shallow and fail per family, per mechanism and per scope, with every rejection reason and the merges. The catalog's G2 count is the number of distinct passing families. Yield is reported over all hand-authored attempts: batch 1 is attempts 10–21.
