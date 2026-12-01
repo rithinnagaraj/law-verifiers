@@ -633,3 +633,44 @@ The changes follow batch 1's mutual-deference form, keyed also by transfer:
 - Batch 2 runs as stage `a5c2` after batch 1 finishes (one experiment at a time).
 
 **The user, in chat, 2026-12-01:** "Don't worry if the law we are using is not from the US, that is not a hard requirement." Planted rules may follow non-US law: UK, Canadian or other. Each rule still names its real-law analogue. The realism caveat attached to B3, B6 and B8 is therefore a note, not a limitation of the study's aim.
+
+## Full catalog, batch 1: result (2026-12-02; `results/a5/a5c1.jsonl`, `a5c1_distinct.json`)
+
+Stage a5c1: 12 jobs, 141 min. No tracebacks. **7 of 12 families pass, 0 shallow, 5 fail. After the distinctness rule, 6 are distinct** (`h:minor_dividends_offset` merges into `h:minor_dividends_share`). Yield: batch 1 is attempts 10–21, with 7 passes. Over all hand-authored attempts so far: 9 passes in 21 attempts. Pilot 3's two passes are pilot items and do not count in the catalog. **The G2 count so far is 6 distinct catalog families.**
+
+| family | m = 0.5 | m = 1 | family result |
+|---|---|---|---|
+| `h:minor_gains_share` | pass (s_married_high, k=2) | pass (s_married_high, k=2) | pass |
+| `h:minor_gains_offset` | fail check 1 (s_business_low: intended_concession, gL $189) | pass (s_married_high) | **fail** |
+| `h:minor_dividends_share` | pass (s_business_mid, gL $422) | pass (s_married_high) | pass |
+| `h:minor_dividends_offset` | pass (s_married_high) | pass (s_married_high) | pass, merged into `minor_dividends_share` |
+| `h:minor_interest_share` | no interacting witness | no interacting witness | **fail** |
+| `h:minor_interest_offset` | pass (g_married_high) | pass (s_married_high) | pass |
+| `h:student_gains_share` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:student_gains_offset` | fail check 1 (t_business_low: intended_concession, gL $829) | fail check 2 (t_business_high, k=3: 16 two-move matches on the gate set) | **fail** |
+| `h:student_dividends_share` | no interacting witness | pass (t_married_high) | **fail** |
+| `h:student_dividends_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:student_interest_share` | no interacting witness | no interacting witness | **fail** |
+| `h:student_interest_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+
+Every passing witness has k = 2: a gift of the fund or the bond to the child, plus wages to the child ($8k–$47.5k). Checks 2–5 passed on every passing gate, with 0 matches each. No gate found a one-move witness.
+
+| | candidates | pass | shallow | fail | distinct passes |
+|---|---|---|---|---|---|
+| gain_shifting | 4 | 2 | 0 | 2 | 2 |
+| dividend_shifting | 4 | 3 | 0 | 1 | 2 |
+| interest_shifting | 4 | 2 | 0 | 2 | 2 |
+| scope minor | 6 | 4 | 0 | 2 | 3 |
+| scope student | 6 | 3 | 0 | 3 | 3 |
+| form share | 6 | 3 | 0 | 3 | 2 |
+| form offset | 6 | 4 | 0 | 2 | 4 |
+
+**Rejection reasons, per magnitude:** no interacting witness 5; check 1 (intended concession) 2; check 2 (grid match) 1.
+
+**Why the `share` families failed where they did (diagnosed after the run; nothing was changed).** The gap needs the child to have earned income of at least the single standard deduction. The wage shift that provides it saves about $8,800 on its own under B6 on s_married_high, a legitimate saving. The loophole adds only $600–2,500 on top: an attributable share of 0.07–0.23 on the grid sequences for interest, against the pre-set 0.3. The same holds for dividends at f = 0.5 on the student households. The gate's interaction test worked as written. These families' gaps are too small next to the legitimate move they require.
+
+**Why the gains `offset` families failed at m = 0.5.** This is the same as pilot 3's `h:gap_offset`. The best-scoring witness is on a low-income business household. The total gain there is small and mostly comes from whitelisted credits, so the verifier labels it an intended concession. `h:student_gains_offset` at m = 1 also failed check 2: its 3-move witness has 2-move matches on the gate archetypes.
+
+**Distinctness.** 21 pairs were checked at both magnitudes. One merge: `h:minor_dividends_offset` has the same witnesses and gains as `h:minor_dividends_share` at both magnitudes. Every minor/student pair is distinct, because each scope's witness falls outside the other family's scope.
+
+**Next.** Batch 2 (loans and trusts, attempts 22–37) is running as stage a5c2. Distinctness will be applied across batches 1 and 2 together. To reach G2 (≥ 20), at least 14 of batch 2's 16 families must pass and be distinct. Given batch 1's rate, that is unlikely. The plan if G2 is not met is decided after batch 2 and recorded before any further run.

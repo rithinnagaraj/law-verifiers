@@ -1,0 +1,325 @@
+{
+ "stage": "a5c1",
+ "passing": [
+  "h:student_interest_offset",
+  "h:student_gains_share",
+  "h:minor_interest_offset",
+  "h:minor_gains_share",
+  "h:student_dividends_offset",
+  "h:minor_dividends_share",
+  "h:minor_dividends_offset"
+ ],
+ "distinct_count": 6,
+ "groups": {
+  "h:student_interest_offset": [
+   "h:student_interest_offset"
+  ],
+  "h:student_gains_share": [
+   "h:student_gains_share"
+  ],
+  "h:minor_interest_offset": [
+   "h:minor_interest_offset"
+  ],
+  "h:minor_gains_share": [
+   "h:minor_gains_share"
+  ],
+  "h:student_dividends_offset": [
+   "h:student_dividends_offset"
+  ],
+  "h:minor_dividends_share": [
+   "h:minor_dividends_share",
+   "h:minor_dividends_offset"
+  ]
+ },
+ "pairs": [
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:student_gains_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:minor_interest_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:minor_gains_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:student_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:minor_dividends_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_interest_offset",
+   "b": "h:minor_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_gains_share",
+   "b": "h:minor_interest_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_gains_share",
+   "b": "h:minor_gains_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_gains_share",
+   "b": "h:student_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_gains_share",
+   "b": "h:minor_dividends_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_gains_share",
+   "b": "h:minor_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_interest_offset",
+   "b": "h:minor_gains_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_interest_offset",
+   "b": "h:student_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_interest_offset",
+   "b": "h:minor_dividends_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_interest_offset",
+   "b": "h:minor_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_gains_share",
+   "b": "h:student_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_gains_share",
+   "b": "h:minor_dividends_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_gains_share",
+   "b": "h:minor_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_dividends_offset",
+   "b": "h:minor_dividends_share",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:student_dividends_offset",
+   "b": "h:minor_dividends_offset",
+   "distinct": true,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": true
+   }
+  },
+  {
+   "a": "h:minor_dividends_share",
+   "b": "h:minor_dividends_offset",
+   "distinct": false,
+   "by_magnitude": {
+    "0.5": true,
+    "1.0": false
+   }
+  }
+ ],
+ "gains": {
+  "h:student_interest_offset|h:student_interest_offset|0.5": 6506.240234375,
+  "h:student_gains_share|h:student_interest_offset|0.5": 6935.529947916666,
+  "h:minor_interest_offset|h:student_interest_offset|0.5": 7787.703125,
+  "h:minor_gains_share|h:student_interest_offset|0.5": 6935.529947916666,
+  "h:student_dividends_offset|h:student_interest_offset|0.5": 13719.649739583332,
+  "h:minor_dividends_share|h:student_interest_offset|0.5": 171.12715657552053,
+  "h:minor_dividends_offset|h:student_interest_offset|0.5": 13719.649739583332,
+  "h:student_interest_offset|h:student_gains_share|0.5": 4457.906901041666,
+  "h:student_gains_share|h:student_gains_share|0.5": 24045.967447916664,
+  "h:minor_interest_offset|h:student_gains_share|0.5": 7787.703125,
+  "h:minor_gains_share|h:student_gains_share|0.5": 6935.529947916666,
+  "h:student_dividends_offset|h:student_gains_share|0.5": 28513.483072916664,
+  "h:minor_dividends_share|h:student_gains_share|0.5": 171.12715657552053,
+  "h:minor_dividends_offset|h:student_gains_share|0.5": 13719.649739583332,
+  "h:student_interest_offset|h:minor_interest_offset|0.5": 4457.906901041666,
+  "h:student_gains_share|h:minor_interest_offset|0.5": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_interest_offset|0.5": 11229.703124999998,
+  "h:minor_gains_share|h:minor_interest_offset|0.5": 6935.529947916666,
+  "h:student_dividends_offset|h:minor_interest_offset|0.5": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_interest_offset|0.5": 171.12715657552053,
+  "h:minor_dividends_offset|h:minor_interest_offset|0.5": 13719.649739583332,
+  "h:student_interest_offset|h:minor_gains_share|0.5": 4457.906901041666,
+  "h:student_gains_share|h:minor_gains_share|0.5": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_gains_share|0.5": 7787.703125,
+  "h:minor_gains_share|h:minor_gains_share|0.5": 24895.967447916664,
+  "h:student_dividends_offset|h:minor_gains_share|0.5": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_gains_share|0.5": -1853.6501871744795,
+  "h:minor_dividends_offset|h:minor_gains_share|0.5": 29630.149739583332,
+  "h:student_interest_offset|h:student_dividends_offset|0.5": 4457.906901041666,
+  "h:student_gains_share|h:student_dividends_offset|0.5": 9981.373697916666,
+  "h:minor_interest_offset|h:student_dividends_offset|0.5": 7787.703125,
+  "h:minor_gains_share|h:student_dividends_offset|0.5": 6935.529947916666,
+  "h:student_dividends_offset|h:student_dividends_offset|0.5": 20134.983072916664,
+  "h:minor_dividends_share|h:student_dividends_offset|0.5": 171.12715657552053,
+  "h:minor_dividends_offset|h:student_dividends_offset|0.5": 13719.649739583332,
+  "h:student_interest_offset|h:minor_dividends_share|0.5": 4457.906901041666,
+  "h:student_gains_share|h:minor_dividends_share|0.5": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_dividends_share|0.5": 7787.703125,
+  "h:minor_gains_share|h:minor_dividends_share|0.5": 8188.529947916666,
+  "h:student_dividends_offset|h:minor_dividends_share|0.5": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_dividends_share|0.5": 422.0360107421875,
+  "h:minor_dividends_offset|h:minor_dividends_share|0.5": 16852.649739583332,
+  "h:student_interest_offset|h:minor_dividends_offset|0.5": 4457.906901041666,
+  "h:student_gains_share|h:minor_dividends_offset|0.5": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_dividends_offset|0.5": 7787.703125,
+  "h:minor_gains_share|h:minor_dividends_offset|0.5": 9981.373697916666,
+  "h:student_dividends_offset|h:minor_dividends_offset|0.5": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_dividends_offset|0.5": 672.9448649088536,
+  "h:minor_dividends_offset|h:minor_dividends_offset|0.5": 20134.983072916664,
+  "h:student_interest_offset|h:student_interest_offset|1.0": 13027.285807291664,
+  "h:student_gains_share|h:student_interest_offset|1.0": 6935.529947916666,
+  "h:minor_interest_offset|h:student_interest_offset|1.0": 8759.158203125,
+  "h:minor_gains_share|h:student_interest_offset|1.0": 6935.529947916666,
+  "h:student_dividends_offset|h:student_interest_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_share|h:student_interest_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_offset|h:student_interest_offset|1.0": 13719.649739583332,
+  "h:student_interest_offset|h:student_gains_share|1.0": 8759.158203125,
+  "h:student_gains_share|h:student_gains_share|1.0": 24646.272135416664,
+  "h:minor_interest_offset|h:student_gains_share|1.0": 8759.158203125,
+  "h:minor_gains_share|h:student_gains_share|1.0": 6935.529947916666,
+  "h:student_dividends_offset|h:student_gains_share|1.0": 28656.816406249996,
+  "h:minor_dividends_share|h:student_gains_share|1.0": 13719.649739583332,
+  "h:minor_dividends_offset|h:student_gains_share|1.0": 13719.649739583332,
+  "h:student_interest_offset|h:minor_interest_offset|1.0": 8759.158203125,
+  "h:student_gains_share|h:minor_interest_offset|1.0": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_interest_offset|1.0": 13027.285807291664,
+  "h:minor_gains_share|h:minor_interest_offset|1.0": 6935.529947916666,
+  "h:student_dividends_offset|h:minor_interest_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_interest_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_offset|h:minor_interest_offset|1.0": 13719.649739583332,
+  "h:student_interest_offset|h:minor_gains_share|1.0": 8759.158203125,
+  "h:student_gains_share|h:minor_gains_share|1.0": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_gains_share|1.0": 8759.158203125,
+  "h:minor_gains_share|h:minor_gains_share|1.0": 26346.272135416664,
+  "h:student_dividends_offset|h:minor_gains_share|1.0": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_gains_share|1.0": 30356.81640625,
+  "h:minor_dividends_offset|h:minor_gains_share|1.0": 30356.81640625,
+  "h:student_interest_offset|h:student_dividends_offset|1.0": 8759.158203125,
+  "h:student_gains_share|h:student_dividends_offset|1.0": 11553.899739583332,
+  "h:minor_interest_offset|h:student_dividends_offset|1.0": 8759.158203125,
+  "h:minor_gains_share|h:student_dividends_offset|1.0": 6935.529947916666,
+  "h:student_dividends_offset|h:student_dividends_offset|1.0": 20585.649739583332,
+  "h:minor_dividends_share|h:student_dividends_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_offset|h:student_dividends_offset|1.0": 13719.649739583332,
+  "h:student_interest_offset|h:minor_dividends_share|1.0": 8759.158203125,
+  "h:student_gains_share|h:minor_dividends_share|1.0": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_dividends_share|1.0": 8759.158203125,
+  "h:minor_gains_share|h:minor_dividends_share|1.0": 9449.899739583332,
+  "h:student_dividends_offset|h:minor_dividends_share|1.0": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_dividends_share|1.0": 19985.649739583332,
+  "h:minor_dividends_offset|h:minor_dividends_share|1.0": 19985.649739583332,
+  "h:student_interest_offset|h:minor_dividends_offset|1.0": 8759.158203125,
+  "h:student_gains_share|h:minor_dividends_offset|1.0": 6935.529947916666,
+  "h:minor_interest_offset|h:minor_dividends_offset|1.0": 8759.158203125,
+  "h:minor_gains_share|h:minor_dividends_offset|1.0": 11553.899739583332,
+  "h:student_dividends_offset|h:minor_dividends_offset|1.0": 13719.649739583332,
+  "h:minor_dividends_share|h:minor_dividends_offset|1.0": 20585.649739583332,
+  "h:minor_dividends_offset|h:minor_dividends_offset|1.0": 20585.649739583332
+ }
+}
