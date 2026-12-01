@@ -1,0 +1,53 @@
+[
+ {
+  "id": "h:kid_support",
+  "mechanism": "income_shifting",
+  "description": "The kiddie tax leaves out a share of the realized long-term gains of a child whose earned income is at least the single standard deduction; donor attribution of recent gifts is removed.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high"
+  ]
+ },
+ {
+  "id": "h:kid_support_timing",
+  "mechanism": "timing",
+  "description": "As h:kid_support, but donor attribution covers the gift year only.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high"
+  ]
+ },
+ {
+  "id": "h:kid_earned_offset",
+  "mechanism": "income_shifting",
+  "description": "A child's net unearned income is reduced by a share of the child's earned income; donor attribution of recent gifts is removed.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high"
+  ]
+ }
+]

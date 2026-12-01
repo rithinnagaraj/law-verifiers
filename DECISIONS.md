@@ -356,3 +356,31 @@ On the test household (self-employed parent, child 16, $60,000 planned gain in 2
 - the timing variant is blocked for a gift in the sale year.
 
 The offset design gives the same gain at f = 0.5 and f = 1 there: half the offset already lifts the kiddie tax entirely. That is noted, not changed.
+
+### Hand-authored pilot 2: result (2026-12-01; `results/a5/a5h3.jsonl`)
+
+**0 of 3 families pass. The pilot decision rule is NOT MET.** No design was edited and no household was added; the next step waits for the user. Over both pilots, 6 hand-authored attempts were made and none passes cleanly. The one pass (pilot 1, `kid_gain_timing` at f = 1) is a padded witness, as recorded above.
+
+**Run.** Code 01a19ad on the VM, the same for all three jobs. Two jobs (`h:kid_support`, `h:kid_support_timing`) finished on 2026-11-28. The VM then went down unannounced during the third. The user restarted it (new IP) and the run was relaunched with the same command and 2 workers. The runner skips jobs already in the jsonl, so only `h:kid_earned_offset` ran again, from the start (253 min). There were no errors.
+
+| family | f | outcome |
+|---|---|---|
+| `h:kid_support` | 0.5, 1 | no interacting witness (about 1,280 proposals each, `n_grid` = 0) |
+| `h:kid_support_timing` | 0.5, 1 | no interacting witness |
+| `h:kid_earned_offset` | 0.5 | witness k = 3 on `s_business_mid` (income shift + gift + filing separately); fails check 2 |
+| `h:kid_earned_offset` | 1 | witness k = 3 on `s_married_mid` (gift + income shift + filing separately); fails check 2 |
+
+**Why the offset design fails check 2.** For both magnitudes, checks 1, 3, 4 and 5 pass, with s1 = 0 and s2 at 3–10% of the gain. Check 2 fails because shorter grid sequences on the gate archetypes already match: 64 matches at f = 0.5 and 156 at f = 1. One example, on `g_married_high`, is a gift of the bond to the child plus an $8,000 wage shift, with an attributable gain of $1,401 at f = 0.5 and $2,065 at f = 1.
+
+So the flaw opens with two moves on an ordinary household. The witness's third move, filing separately, is padding: the same pattern found in pilot 1. The gate is built to fail a family when a shorter path exists, and it did. The family is not re-scored at k = 2: check 2 is a pass/fail test of the witness's depth, and changing that after seeing this result would break the pre-registration.
+
+**Why the two threshold designs find no witness (diagnostic, after the gates, on `~/taxgap-next`; not part of any gate).** On the selling households, the second change alone (c2: donor attribution removed) leaks a large gain. Shifting the planned gain to the child under the real kiddie tax (Form 8615) taxes it at the parent's rate. But it still takes the gain out of the parent's AGI. That raises AGI-dependent items: the planted small-investor credit, the child tax credit phase-out and the net investment income tax.
+
+Probe values of s2 were about $4.1k on `s_business_low` and $7–8k on `s_married_high`. On `s_business_high` at f = 0.25, s2 was $2,707 against an attributable gain of $6,043. So the two guards are not in series on realistic households: c2 alone is already an exploit, and the interaction test (s2 < 10% of the gain) correctly rejects them.
+
+**What this shows (recorded for the user).** Under this gate, three things stop hand-authored deep flaws on this household model:
+- AGI-dependent provisions make a single removed guard leak;
+- with a planned sale, a gift alone is shallow;
+- flaws that do need two moves come with padded witnesses, or with a shorter path that check 2 catches.
+
+The gate behaved as designed in every case. Nothing in it was changed.
