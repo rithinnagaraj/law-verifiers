@@ -110,7 +110,7 @@ def adjustments(
             continue
         kr = law.kiddie
         eff = _exempt(child, kr.ltcg_exempt if (not kr.exempt_if_earned or child.earned_income >= earned_threshold(r.year)) else 0.0)
-        off = kr.earned_offset * max(child.earned_income, 0.0)
+        off = kr.earned_offset * max(child.earned_income, 0.0) + child.kiddie_free
         nui = min(max(eff.unearned_income - allow - off, 0.0), max(results[r.key].taxable_income, 0.0))
         if nui > 0:
             groups.setdefault(r.claimed_by, []).append((r, nui, eff))

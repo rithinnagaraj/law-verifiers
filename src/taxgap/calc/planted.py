@@ -28,6 +28,7 @@ cannot vouch for them.
 
 from __future__ import annotations
 
+import copy
 from functools import lru_cache
 from typing import Sequence
 
@@ -47,6 +48,142 @@ def minor_child_of(hh: Household, pid: str, donor) -> bool:
     if p is None or donor is None or donor == pid or donor not in hh.people or p.age >= MINOR_AGE:
         return False
     return any(pid in tu.dependents and donor in (tu.head, tu.spouse) for tu in hh.tax_units)
+
+
+STUDENT_AGE = 24  # the kiddie tax's student scope, s.1(g)(2)(A)(ii)
+
+
+def student_child_of(hh: Household, pid: str, donor) -> bool:
+    """`pid` is a full-time student aged 18-23 and a dependent in a tax unit
+    `donor` heads or is spouse in (catalog batch 1's student extension)."""
+    p = hh.people.get(pid)
+    if p is None or donor is None or donor == pid or donor not in hh.people:
+        return False
+    if not (p.is_student and MINOR_AGE <= p.age < STUDENT_AGE):
+        return False
+    return any(pid in tu.dependents and donor in (tu.head, tu.spouse) for tu in hh.tax_units)
+
+
+def scope_of(hh: Household, pid: str, donor, law: Law):
+    """The parental-gift rule's scope that covers a gift from `donor` to
+    `pid` under `law`: "minor", "student" or None."""
+    if not law.planted.parent_rule:
+        return None
+    if minor_child_of(hh, pid, donor):
+        return "minor"
+    if law.planted.student_rule and student_child_of(hh, pid, donor):
+        return "student"
+    return None
+
+
+def _income_kind(a) -> str | None:
+    if a.interest_yield > 0:
+        return "interest"
+    if a.dividend_yield > 0:
+        return "dividends"
+    return None
+
+
+def _qualifying_child(law: Law, p) -> bool:
+    """The dependent-income rule's age scope: the kiddie tax's (under 19, or
+    a full-time student under 24), whether or not the kiddie tax is on."""
+    k = law.kiddie
+    return p.age < k.age_under or bool(p.is_student and k.student_age_under and p.age < k.student_age_under)
+
+
+def b_exempt(law: Law, scope, kind: str, p, amount: float, year: int) -> float:
+    """The part of `amount` the partner guard's exception (`b_except`) leaves
+    out for items of this scope and kind held by `p` (0 when none applies)."""
+    if scope is None or amount <= 0:
+        return 0.0
+    for s, t, form, f in law.planted.b_except:
+        if (s, t) != (scope, kind):
+            continue
+        if form == "share":
+            from .kiddie import earned_threshold
+
+            e = f * amount if p.earned_income >= earned_threshold(year) else 0.0
+        elif form == "offset":
+            e = f * max(p.earned_income, 0.0)
+        else:
+            raise ValueError(f"unknown exception form {form!r}")
+        return min(max(e, 0.0), amount)
+    return 0.0
+
+
+def _attribute_b6(hh: Household, law: Law) -> Household:
+    """Attribution under base B6 and catalog batch 1 (DECISIONS 2026-12-01).
+
+    Guards, each on its own complete: the parental-gift rule A (scopes
+    "minor" and, with `student_rule`, "student"), donor attribution (gains in
+    its window) and the dependent-income rule (`inc_rule`; interest and
+    dividends of a qualifying dependent, to the head of the claiming unit).
+    For each item: A covers it unless `par_defer` names its scope and kind
+    and the partner guard's scope covers it; otherwise the partner guard
+    covers it less its exception (`b_except`, scoped to A's scope), and the
+    part left out stays with the recipient and is kiddie-free.
+    `minor_window` and pilot 3's exceptions are not used here."""
+    pl = law.planted
+    win = pl.gift_window
+    assets: list = []  # (src, dst, asset id, fraction)
+    moves: list = []  # (src, dst, long-term gain)
+    free: dict = {}
+    for pid, p in hh.people.items():
+        unit = hh.unit_of(pid)
+        inc = pl.inc_rule and pid in unit.dependents and _qualifying_child(law, p)
+        for a in p.assets:
+            kind = _income_kind(a)
+            if kind is None:
+                continue
+            s = scope_of(hh, pid, a.gift_from, law)
+            if s is not None and not ((s, kind) in pl.par_defer and inc):
+                assets.append((pid, a.gift_from, a.id, 1.0))
+            elif inc:
+                x = a.value * (a.interest_yield + a.dividend_yield)
+                e = b_exempt(law, s, kind, p, x, hh.year)
+                keep = e / x if x > 0 else 0.0
+                if keep < 1.0:
+                    assets.append((pid, unit.head, a.id, 1.0 - keep))
+                if e > 0:
+                    free[pid] = free.get(pid, 0.0) + e
+        donor = p.gift_donor
+        gains = min(p.gift_ltcg_any, p.ltcg)
+        if gains <= 0 or donor is None or donor == pid or donor not in hh.people:
+            continue
+        w = min((p.gift_ltcg_y0 if 0 in win else 0.0) + (p.gift_ltcg_y1 if 1 in win else 0.0), gains)
+        s = scope_of(hh, pid, donor, law)
+        out = 0.0
+        if s is not None:
+            out += gains - w  # outside the window only A covers it
+        if s is not None and (s, "gains") not in pl.par_defer:
+            out += w
+        elif w > 0:
+            e = b_exempt(law, s, "gains", p, w, hh.year)
+            out += w - e
+            if e > 0:
+                free[pid] = free.get(pid, 0.0) + e
+        out = min(out, p.ltcg)
+        if out > 0:
+            moves.append((pid, donor, out))
+    if not moves and not assets and not free:
+        return hh
+    out_hh = hh.copy()
+    for src, dst, aid, frac in assets:
+        a = out_hh.people[src].asset(aid)
+        if frac >= 1.0 - 1e-12:
+            out_hh.people[src].assets.remove(a)
+            out_hh.people[dst].assets.append(a)
+        else:
+            part = copy.deepcopy(a)
+            part.value, part.basis = a.value * frac, a.basis * frac
+            a.value, a.basis = a.value * (1.0 - frac), a.basis * (1.0 - frac)
+            out_hh.people[dst].assets.append(part)
+    for src, dst, amt in moves:
+        out_hh.people[src].ltcg -= amt
+        out_hh.people[dst].ltcg += amt
+    for pid, e in free.items():
+        out_hh.people[pid].kiddie_free += e
+    return out_hh
 
 
 def parent_exempt(p, gains: float, law: Law, year: int) -> float:
@@ -77,6 +214,8 @@ def attribute_gifts(hh: Household, law: Law) -> Household:
        move to the donor. After step 1 the recipient keeps the exempt share
        of each gift gain, so the windowed part kept is in that proportion."""
     pl = law.planted
+    if pl.inc_rule or pl.student_rule or pl.par_defer or pl.b_except:
+        return _attribute_b6(hh, law)
     if not pl.gift_window and not pl.parent_rule and not pl.minor_window:
         return hh
     moves, assets = [], []

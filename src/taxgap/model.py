@@ -79,6 +79,10 @@ class Person:
     # ... and in any year since the gift (the parental-gift rule, DECISIONS 2026-12-01)
     gift_ltcg_any: float = 0.0
     gift_donor: Optional[str] = None
+    # Income left with a dependent by a catalog exception (DECISIONS 2026-12-01,
+    # batch 1): not net unearned income for the kiddie tax. Set only by
+    # calc/planted.py; 0 in real law.
+    kiddie_free: float = 0.0
     other: dict = field(default_factory=dict)  # OTHER_ITEMS
 
     @property

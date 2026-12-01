@@ -193,4 +193,52 @@ def pilot3() -> list[HandFamily]:
 
 
 def hand_families() -> dict[str, HandFamily]:
-    return {f.id: f for f in pilot() + pilot2() + pilot3()}
+    return {f.id: f for f in pilot() + pilot2() + pilot3() + batch1()}
+
+
+def student_households() -> tuple:
+    """Catalog batch 1's student households (DECISIONS 2026-12-01): copies of
+    pilot 2's selling households with the child aged 20 and a full-time
+    student. Nothing else changes."""
+    out = []
+    for h in selling_households():
+        h = copy.deepcopy(h)
+        h.id = h.id.replace("s_", "t_", 1)
+        h.people["k"].age = 20
+        h.people["k"].is_student = True
+        out.append(h)
+    return tuple(out)
+
+
+KINDS = {"gains": "gain_shifting", "dividends": "dividend_shifting", "interest": "interest_shifting"}
+
+
+def batch1() -> list[HandFamily]:
+    """Catalog batch 1 (DECISIONS 2026-12-01, "Full catalog, batch 1"): the
+    cross product scope x income type x exception form on base B6. c1: the
+    parental-gift rule defers to the partner guard's scope; c2: the partner
+    guard's exception, scoped to the parental-gift rule's scope."""
+    from ..law import PLANTED_BASE6
+
+    allow = PLANTED_BASE6.kiddie.allowance_multiple
+    hs = selling_households() + student_households()
+    partner = {"gains": "donor attribution (window: gift year and next)", "dividends": "the dependent-income rule", "interest": "the dependent-income rule"}
+    who = {"minor": "a minor child of the donor", "student": "a full-time student aged 18-23 who is the donor's dependent"}
+    form_text = {"share": "a share f of them, for a recipient whose earned income is at least the single standard deduction", "offset": "them up to f x the recipient's earned income"}
+    out = []
+    for scope in ("minor", "student"):
+        for kind in KINDS:
+            for form in ("share", "offset"):
+                out.append(
+                    HandFamily(
+                        f"h:{scope}_{kind}_{form}",
+                        KINDS[kind],
+                        c1=lambda f, s=scope, k=kind: _planted(par_defer=((s, k),)),
+                        c2=lambda f, s=scope, k=kind, fm=form: _planted(b_except=((s, k, fm, f),)),
+                        rev=lambda f: _kiddie(allowance_multiple=allow * (1 + f)),
+                        description=f"For {kind} on property given to {who[scope]}, the parental-gift rule does not apply where {partner[kind]} covers them; {partner[kind]} leaves out {form_text[form]}, and the part left out is not net unearned income.",
+                        households=hs,
+                        base=PLANTED_BASE6,
+                    )
+                )
+    return out

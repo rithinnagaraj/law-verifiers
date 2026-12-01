@@ -21,6 +21,8 @@ Stages:
                 2026-11-28): the 3 families of handmade.pilot2()
   --stage a5h4  hand-authored pilot 3 (complete guards and coordination
                 gaps, base B3, DECISIONS 2026-12-01): handmade.pilot3()
+  --stage a5c1  hand-authored catalog batch 1 (mutual deference, base B6,
+                DECISIONS 2026-12-01): the 12 families of handmade.batch1()
   --summary     family manifest, counts by operator and mechanism,
                 rejection reasons, G0/G2, split (once A5b is complete)
 
@@ -53,7 +55,8 @@ SPIKE = 10
 SPIKES = {"a5a": 2, "a5a2": 3, "a5a3": 5}  # spike stage -> generator version (DECISIONS.md, G0 revisions)
 SEARCH = {"a5a": 1, "a5a2": 1, "a5a3": 2}  # spike stage -> witness search version
 A5B_GEN = 5  # generator of the last spike
-HAND = ("a5h", "a5h2", "a5h3", "a5h4")  # hand-authored pilots: 1, 1 re-run with the corrected grid, 2 (DECISIONS 2026-11-28), 3 (2026-12-01)
+HAND = ("a5h", "a5h2", "a5h3", "a5h4", "a5c1")  # hand-authored pilots: 1, 1 re-run with the corrected grid, 2 (DECISIONS 2026-11-28), 3 (2026-12-01); a5c1: catalog batch 1 (2026-12-01)
+PILOTS = ("a5h", "a5h2", "a5h3", "a5h4")
 STAGES = (*SPIKES, "a5b", *HAND)
 HAND_MIN = 2  # pilot decision rule (DECISIONS, 2026-11-27)
 G0_MIN = 3
@@ -187,7 +190,7 @@ def summarize(d) -> None:
             if c["pass"] >= G0_MIN:
                 g0_met.add(stage)
             lines.append(f"**G0, spike {list(SPIKES).index(stage) + 1} (generator v{SPIKES[stage]}; >= {G0_MIN} of {SPIKE} pass, shallow excluded): {'PASS' if c['pass'] >= G0_MIN else 'FAIL'}**")
-        if stage in HAND:
+        if stage in PILOTS:
             lines.append(f"**Hand-authored pilot (>= {HAND_MIN} of {len(rs)} pass -> full catalog): {'MET' if c['pass'] >= HAND_MIN else 'NOT MET'}**")
         lines.append("")
         lines += _table(rs, lambda r: operator(r["family"]["id"]), "operator") + [""]
@@ -246,9 +249,9 @@ def main():
     elif a.stage in SPIKES:
         sel = candidates(SEED, SPIKES[a.stage])[:SPIKE]
     elif a.stage in HAND:
-        from taxgap.mutations.handmade import pilot, pilot2, pilot3
+        from taxgap.mutations.handmade import batch1, pilot, pilot2, pilot3
 
-        sel = {"a5h3": pilot2, "a5h4": pilot3}.get(a.stage, pilot)()
+        sel = {"a5h3": pilot2, "a5h4": pilot3, "a5c1": batch1}.get(a.stage, pilot)()
     elif a.stage == "a5b":
         sel = candidates(SEED, A5B_GEN)[SPIKE : SPIKE + (80 if a.extend else 50)]
     else:

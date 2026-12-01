@@ -141,6 +141,25 @@ class Planted:
     parent_gain_exempt: float = 0.0
     parent_earned_offset: float = 0.0
     minor_window: Optional[tuple] = None
+    # Catalog batch 1 (DECISIONS 2026-12-01, "Full catalog, batch 1"):
+    # inc_rule      dependent-income rule (s.1(g)(7) / Form 8814 analogue,
+    #               mandatory, no cap): interest and dividends of a dependent
+    #               the kiddie tax covers by age go on the claiming unit's head
+    # student_rule  the parental-gift rule also covers a full-time student
+    #               aged 18-23 who is a dependent in the donor's unit
+    # par_defer     ((scope, type), ...): the parental-gift rule does not apply
+    #               to items of that scope ("minor" / "student") and type
+    #               ("gains" / "dividends" / "interest") wherever the partner
+    #               guard's scope covers them (gains: donor attribution's
+    #               window; interest, dividends: the dependent-income rule)
+    # b_except      ((scope, type, form, f), ...): the partner guard leaves out
+    #               part of such items ("share": f of them, for a recipient
+    #               with earned income >= E; "offset": up to f x earned
+    #               income); the part left out is not net unearned income
+    inc_rule: bool = False
+    student_rule: bool = False
+    par_defer: tuple = ()
+    b_except: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -203,6 +222,9 @@ CURRENT_LAW = Law()
 PLANTED_BASE = Law(label="planted base", planted=Planted(gift_window=(0, 1), investor_rate=0.10))
 # Pilot 3's base law B3 (DECISIONS 2026-12-01): B plus the parental-gift rule.
 PLANTED_BASE3 = Law(label="planted base 3", planted=replace(PLANTED_BASE.planted, parent_rule=True))
+# Catalog batch 1's base law B6 (DECISIONS 2026-12-01): B3 plus the
+# dependent-income rule and the student extension of the parental-gift rule.
+PLANTED_BASE6 = Law(label="planted base 6", planted=replace(PLANTED_BASE3.planted, inc_rule=True, student_rule=True))
 
 
 @lru_cache(maxsize=4096)
