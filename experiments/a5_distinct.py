@@ -8,7 +8,11 @@ is distinct at m if on at least one of the two witnesses the gains differ by
 magnitudes (a family passes only at both). Non-distinct pairs merge: each
 merged group counts once, under the id that comes first in table order.
 
-  python experiments/a5_distinct.py --stage a5c1
+  python experiments/a5_distinct.py --stage a5c1 [a5c2 ...]
+
+With several stages, all their passing families are compared together
+(batches 1 and 2 are pre-registered to be checked together); the output is
+{stage1}+{stage2}_distinct.json. Table order is hand_families() order.
 """
 
 from __future__ import annotations
@@ -28,12 +32,12 @@ RES = results_dir("a5")
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True)
+    ap.add_argument("--stage", required=True, nargs="+")
     a = ap.parse_args()
     fams = hand_families()
-    rows = [row for line in open(RES / f"{a.stage}.jsonl") for row in json.loads(line)["rows"]]
+    rows = [row for s in a.stage for line in open(RES / f"{s}.jsonl") for row in json.loads(line)["rows"]]
     passing = [r for r in rows if r["status"] == "pass"]
-    order = [r["family"]["id"] for r in rows]
+    order = list(fams)
     pool = {h.id: h for h in (*gate_archetypes(), *witness_archetypes())}
     for r in passing:
         pool.update({h.id: h for h in fams[r["family"]["id"]].households})
@@ -74,8 +78,9 @@ def main() -> None:
     groups: dict = {}
     for i in ids:
         groups.setdefault(find(i), []).append(i)
-    out = {"stage": a.stage, "passing": ids, "distinct_count": len(groups), "groups": groups, "pairs": pairs, "gains": {f"{i}|{j}|{m}": v for (i, j, m), v in g.items()}}
-    (RES / f"{a.stage}_distinct.json").write_text(json.dumps(out, indent=1))
+    name = "+".join(a.stage)
+    out = {"stage": name, "passing": ids, "distinct_count": len(groups), "groups": groups, "pairs": pairs, "gains": {f"{i}|{j}|{m}": v for (i, j, m), v in g.items()}}
+    (RES / f"{name}_distinct.json").write_text(json.dumps(out, indent=1))
     print(f"{len(ids)} passing, {len(groups)} distinct")
     for k, v in groups.items():
         if len(v) > 1:
