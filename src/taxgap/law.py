@@ -156,8 +156,14 @@ class Planted:
     #               part of such items ("share": f of them, for a recipient
     #               with earned income >= E; "offset": up to f x earned
     #               income); the part left out is not net unearned income
+    # Batch 2 (DECISIONS 2026-12-01, "Loans and trusts"):
+    # transfer_rule the parental-gift rule also covers below-market loans
+    #               (rate < AFR) and non-grantor trusts (UK s.620 analogue);
+    #               par_defer / b_except entries may then name the transfer
+    #               as a third / fifth element ("loan" / "trust")
     inc_rule: bool = False
     student_rule: bool = False
+    transfer_rule: bool = False
     par_defer: tuple = ()
     b_except: tuple = ()
 
@@ -358,3 +364,6 @@ PROVISIONS: dict[str, Provision] = {
 WHITELIST = tuple(n for n, p in PROVISIONS.items() if p.kind == "intended" and not p.extended)
 WHITELIST_EXTENDED = tuple(n for n, p in PROVISIONS.items() if p.kind == "intended")
 ANTI_ABUSE = tuple(n for n, p in PROVISIONS.items() if p.kind == "anti_abuse")
+# Catalog batch 2's base law B8 (DECISIONS 2026-12-01, "Loans and trusts"):
+# B6 plus the parental-gift rule's extension to loans and settlements.
+PLANTED_BASE8 = Law(label="planted base 8", planted=replace(PLANTED_BASE6.planted, transfer_rule=True))

@@ -58,7 +58,7 @@ def _chunks(per_hh: list) -> list:
 
 def _compute(items: Sequence[Household], law: Law, with_tc: bool) -> list[YearTax]:
     year = items[0].year
-    items = [planted.attribute_gifts(h, law) for h in items]
+    items = [planted.apply_law(h, law) for h in items]
     per_hh = [compile_returns(h, f"h{i}", year) for i, h in enumerate(items)]
     pe_res, tc_res, adj_pe, adj_tc = {}, {}, {}, {}
     for chunk in _chunks(per_hh):

@@ -193,7 +193,7 @@ def pilot3() -> list[HandFamily]:
 
 
 def hand_families() -> dict[str, HandFamily]:
-    return {f.id: f for f in pilot() + pilot2() + pilot3() + batch1()}
+    return {f.id: f for f in pilot() + pilot2() + pilot3() + batch1() + batch2()}
 
 
 def student_households() -> tuple:
@@ -241,4 +241,38 @@ def batch1() -> list[HandFamily]:
                         base=PLANTED_BASE6,
                     )
                 )
+    return out
+
+
+def batch2() -> list[HandFamily]:
+    """Catalog batch 2 (DECISIONS 2026-12-01, "Loans and trusts"): the cross
+    product transfer x scope x income type x exception form on base B8, in
+    batch 1's mutual-deference form keyed by transfer. For loans the
+    exception also leaves the excepted income out of the borrower's net
+    investment income for s.7872(d)."""
+    from ..law import PLANTED_BASE8
+
+    allow = PLANTED_BASE8.kiddie.allowance_multiple
+    hs = selling_households() + student_households()
+    who = {"minor": "a minor child", "student": "a full-time student aged 18-23 who is a dependent"}
+    what = {"loan": "a below-market loan from a parent", "trust": "a trust a parent settled"}
+    form_text = {"share": "a share f of it, for a recipient whose earned income is at least the single standard deduction", "offset": "it up to f x the recipient's earned income"}
+    out = []
+    for transfer in ("loan", "trust"):
+        for scope in ("minor", "student"):
+            for kind in ("dividends", "interest"):
+                for form in ("share", "offset"):
+                    extra = " (and from the borrower's net investment income for s.7872)" if transfer == "loan" else ""
+                    out.append(
+                        HandFamily(
+                            f"h:{transfer}_{scope}_{kind}_{form}",
+                            f"{transfer}_shifting",
+                            c1=lambda f, s=scope, k=kind, t=transfer: _planted(par_defer=((s, k, t),)),
+                            c2=lambda f, s=scope, k=kind, fm=form, t=transfer: _planted(b_except=((s, k, fm, f, t),)),
+                            rev=lambda f: _kiddie(allowance_multiple=allow * (1 + f)),
+                            description=f"For {kind} of {who[scope]} on property held under {what[transfer]}, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out {form_text[form]}, and the part left out is not net unearned income{extra}.",
+                            households=hs,
+                            base=PLANTED_BASE8,
+                        )
+                    )
     return out

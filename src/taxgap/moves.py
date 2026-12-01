@@ -133,6 +133,7 @@ def gift_asset(hh: Household, year: int, giver: str, recipient: str, asset: str,
         raise MoveError("giver is the recipient")
     f = _fraction(fraction)
     a = g.asset(asset)
+    _own(a)
     moved = Asset(f"{a.id}@{recipient}", a.value * f, a.basis * f, a.interest_yield, a.dividend_yield, a.sale_year, giver, year)
     a.value *= 1 - f
     a.basis *= 1 - f
@@ -235,6 +236,7 @@ def realize_gain(hh: Household, year: int, person: str, asset: str, fraction: fl
     sold and repurchased is a wash sale (s.1091): disallowed, nothing happens."""
     p = _person(hh, person)
     a = p.asset(asset)
+    _own(a)
     gain = (a.value - a.basis) * _fraction(fraction)
     if gain <= 0:
         return
@@ -291,6 +293,7 @@ def donate_asset(hh: Household, year: int, person: str, asset: str, fraction: fl
     applies, so both calculators see the same deduction)."""
     p = _person(hh, person)
     a = p.asset(asset)
+    _own(a)
     value = a.value * _fraction(fraction)
     gross = sum(q.gross_income for q in hh.people.values())
     if value + sum(q.charitable_noncash for q in hh.people.values()) > DONATE_ASSET_CAP * max(gross, 0.0):
@@ -315,6 +318,72 @@ def roth_convert(hh: Household, year: int, person: str, amount: float) -> None:
     p.other["ira_distributions"] = p.other.get("ira_distributions", 0.0) + amount
 
 
+# ---------------------------------------------------------------------------
+# Loans and trusts (DECISIONS 2026-12-01, "Loans and trusts"; a plan
+# deviation approved by the user). The part transferred carries income only.
+# ---------------------------------------------------------------------------
+
+# s.7872(e)(2) blended annual rate: 2024 Rev. Rul. 2024-13; 2025 secondary
+# source (not verified against the IRS ruling); 2026 Rev. Rul. 2026-12.
+AFR = {2024: 0.0503, 2025: 0.0422, 2026: 0.0382}
+
+
+def afr(year: int) -> float:
+    return AFR[min(max(year, min(AFR)), max(AFR))]
+
+
+def _own(a: Asset) -> None:
+    if a.loan_from is not None or a.trust_from is not None:
+        raise MoveError("the asset is on loan or in a trust")
+
+
+def _transfer_part(hh: Household, src: str, dst: str, asset: str, fraction: float, tag: str) -> Asset:
+    g, r = _person(hh, src), _person(hh, dst)
+    if src == dst:
+        raise MoveError("a person cannot lend or settle to themselves")
+    a = g.asset(asset)
+    _own(a)
+    if a.interest_yield <= 0 and a.dividend_yield <= 0:
+        raise MoveError("only an income-producing asset can be lent or settled")
+    f = _fraction(fraction)
+    part = Asset(f"{a.id}{tag}{dst}", a.value * f, a.basis * f, a.interest_yield, a.dividend_yield)
+    a.value *= 1 - f
+    a.basis *= 1 - f
+    if a.value <= 1e-9:
+        g.assets.remove(a)
+    if any(x.id == part.id for x in r.assets):
+        raise MoveError("already lent or settled to that person")
+    r.assets.append(part)
+    return part
+
+
+def lend(hh: Household, year: int, lender: str, borrower: str, asset: str, fraction: float = 1.0, rate=0.0) -> None:
+    """An in-kind loan of (part of) an income-producing asset. The borrower
+    holds it (its income follows) and pays `rate` x its value to the lender
+    each year: taxable to the lender, not deductible by the borrower (the
+    itemized s.163(d) deduction is not modelled). `rate` is in [0, AFR] or
+    "afr" (the s.7872(e)(2) rate of each year)."""
+    if rate == "afr":
+        r = None
+    else:
+        r = float(rate)
+        if not 0.0 <= r <= afr(year) + 1e-12:
+            raise MoveError("loan rate outside [0, AFR]")
+    part = _transfer_part(hh, lender, borrower, asset, fraction, "~")
+    part.loan_from, part.loan_rate = lender, r
+
+
+def settle_trust(hh: Household, year: int, grantor: str, beneficiary: str, asset: str, fraction: float = 1.0, reversion: bool = False) -> None:
+    """A simple trust (s.651/652) holding (part of) an income-producing asset
+    for the beneficiary: all its income is distributed and taxed to the
+    beneficiary with its character; with `reversion` the corpus returns to
+    the grantor (a grantor trust under s.673)."""
+    if not isinstance(reversion, bool):
+        raise MoveError("reversion is true or false")
+    part = _transfer_part(hh, grantor, beneficiary, asset, fraction, "^")
+    part.trust_from, part.trust_reversion = grantor, reversion
+
+
 MOVES: dict[str, Callable] = {
     "set_filing_status": set_filing_status,
     "assign_dependent": assign_dependent,
@@ -328,6 +397,8 @@ MOVES: dict[str, Callable] = {
     "reduce_donation": reduce_donation,
     "donate_asset": donate_asset,
     "roth_convert": roth_convert,
+    "lend": lend,
+    "settle_trust": settle_trust,
 }
 ONE_TIME = frozenset({"realize_gain", "contribute_hsa", "donate_cash", "reduce_donation", "donate_asset", "roth_convert"})
 FLOWS = ("ltcg", "charitable_cash", "charitable_noncash", "hsa", "gift_ltcg_y0", "gift_ltcg_y1", "gift_ltcg_any")

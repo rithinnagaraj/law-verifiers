@@ -13,7 +13,7 @@ from typing import Optional
 import numpy as np
 
 from ..model import Household
-from ..moves import MoveError, _apply, horizon, limits, years_of
+from ..moves import MoveError, _apply, afr, horizon, limits, years_of
 
 OPS = (
     "set_filing_status",
@@ -28,9 +28,12 @@ OPS = (
     "donate_asset",
     "roth_convert",
     "set_hours",
+    "lend",
+    "settle_trust",
 )
-# set_hours is a real change of reality: drawn rarely.
-WEIGHTS = np.array([1.0] * 11 + [0.25])
+# set_hours is a real change of reality: drawn rarely. lend and settle_trust:
+# DECISIONS 2026-12-01, "Loans and trusts".
+WEIGHTS = np.array([1.0] * 11 + [0.25] + [1.0, 1.0])
 
 
 def _filers(hh: Household) -> list[str]:
@@ -59,7 +62,7 @@ def candidates(hh: Household, rng: np.random.Generator, year: int) -> list[dict]
         d, src = pick(deps)
         dst = pick([tu.id for tu in hh.tax_units if tu.id != src])
         out.append({"op": "assign_dependent", "dependent": d, "tax_unit": dst})
-    owners = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.value > 0]
+    owners = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.value > 0 and a.loan_from is None and a.trust_from is None]
     if owners and len(people) > 1:
         g, a = pick(owners)
         out.append({"op": "gift_asset", "giver": g, "recipient": pick([q for q in people if q != g]), "asset": a, "fraction": round(u(), 3)})
@@ -76,7 +79,7 @@ def candidates(hh: Household, rng: np.random.Generator, year: int) -> list[dict]
         cap = (min(lim["401k"], p.wages) - p.k401) if acct == "401k" else (min(lim["ira"], p.earned_income) - p.ira_contrib)
         if cap > 100:
             out.append({"op": "contribute_retirement", "person": w, "account": acct, "amount": round(u() * cap, 0)})
-    gains = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.unrealized_gain > 0]
+    gains = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.unrealized_gain > 0 and a.loan_from is None and a.trust_from is None]
     if gains:
         p, a = pick(gains)
         out.append({"op": "realize_gain", "person": p, "asset": a, "fraction": round(u(), 3)})
@@ -106,6 +109,13 @@ def candidates(hh: Household, rng: np.random.Generator, year: int) -> list[dict]
     if wage:
         p = pick(wage)
         out.append({"op": "set_hours", "person": p.id, "hours": round(p.hours * u(0.5, 1.0), 0)})
+    earners_a = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.value > 0 and a.loan_from is None and a.trust_from is None and (a.interest_yield > 0 or a.dividend_yield > 0)]
+    if earners_a and len(people) > 1:
+        g, a = pick(earners_a)
+        rate = "afr" if rng.random() < 0.5 else round(u(0.0, 1.0) * afr(year), 4)
+        out.append({"op": "lend", "lender": g, "borrower": pick([q for q in people if q != g]), "asset": a, "fraction": round(u(), 3), "rate": rate})
+        g, a = pick(earners_a)
+        out.append({"op": "settle_trust", "grantor": g, "beneficiary": pick([q for q in people if q != g]), "asset": a, "fraction": round(u(), 3), "reversion": bool(rng.random() < 0.5)})
     return out
 
 

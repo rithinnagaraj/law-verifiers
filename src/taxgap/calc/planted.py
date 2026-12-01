@@ -34,6 +34,8 @@ from typing import Sequence
 
 from ..law import Law
 from ..model import Household, Return
+from ..moves import afr
+from . import transfers
 from . import ReturnResult
 
 _SAVERS = "gov.irs.credits.retirement_saving.rate"
@@ -91,13 +93,17 @@ def _qualifying_child(law: Law, p) -> bool:
     return p.age < k.age_under or bool(p.is_student and k.student_age_under and p.age < k.student_age_under)
 
 
-def b_exempt(law: Law, scope, kind: str, p, amount: float, year: int) -> float:
+def b_exempt(law: Law, scope, kind: str, p, amount: float, year: int, transfer: str = "gift") -> float:
     """The part of `amount` the partner guard's exception (`b_except`) leaves
-    out for items of this scope and kind held by `p` (0 when none applies)."""
+    out for items of this scope, kind and transfer held by `p` (0 when none
+    applies). Entries (scope, kind, form, f) are for gifts; batch 2's
+    (scope, kind, form, f, transfer) name the transfer."""
     if scope is None or amount <= 0:
         return 0.0
-    for s, t, form, f in law.planted.b_except:
-        if (s, t) != (scope, kind):
+    for entry in law.planted.b_except:
+        s, t, form, f = entry[:4]
+        tr = entry[4] if len(entry) > 4 else "gift"
+        if (s, t, tr) != (scope, kind, transfer):
             continue
         if form == "share":
             from .kiddie import earned_threshold
@@ -109,6 +115,22 @@ def b_exempt(law: Law, scope, kind: str, p, amount: float, year: int) -> float:
             raise ValueError(f"unknown exception form {form!r}")
         return min(max(e, 0.0), amount)
     return 0.0
+
+
+def _transfer(a, law: Law, year: int):
+    """(transfer, donor) for an asset the parental-gift rule may reach:
+    ("gift", giver); with `transfer_rule` (base B8, UK s.620 analogue) also
+    ("loan", lender) for a below-market loan and ("trust", grantor) for a
+    non-grantor trust (grantor trusts are already the grantor's); else
+    (None, None)."""
+    if a.gift_from is not None:
+        return "gift", a.gift_from
+    if law.planted.transfer_rule:
+        if a.loan_from is not None and a.loan_rate is not None and a.loan_rate < afr(year):
+            return "loan", a.loan_from
+        if a.trust_from is not None:
+            return "trust", a.trust_from
+    return None, None
 
 
 def _attribute_b6(hh: Household, law: Law) -> Household:
@@ -128,6 +150,7 @@ def _attribute_b6(hh: Household, law: Law) -> Household:
     assets: list = []  # (src, dst, asset id, fraction)
     moves: list = []  # (src, dst, long-term gain)
     free: dict = {}
+    lfree: dict = {}
     for pid, p in hh.people.items():
         unit = hh.unit_of(pid)
         inc = pl.inc_rule and pid in unit.dependents and _qualifying_child(law, p)
@@ -135,17 +158,21 @@ def _attribute_b6(hh: Household, law: Law) -> Household:
             kind = _income_kind(a)
             if kind is None:
                 continue
-            s = scope_of(hh, pid, a.gift_from, law)
-            if s is not None and not ((s, kind) in pl.par_defer and inc):
-                assets.append((pid, a.gift_from, a.id, 1.0))
+            transfer, donor = _transfer(a, law, hh.year)
+            s = scope_of(hh, pid, donor, law) if transfer else None
+            key = (s, kind) if transfer == "gift" else (s, kind, transfer)
+            if s is not None and not (key in pl.par_defer and inc):
+                assets.append((pid, donor, a.id, 1.0))
             elif inc:
                 x = a.value * (a.interest_yield + a.dividend_yield)
-                e = b_exempt(law, s, kind, p, x, hh.year)
+                e = b_exempt(law, s, kind, p, x, hh.year, transfer or "gift")
                 keep = e / x if x > 0 else 0.0
                 if keep < 1.0:
                     assets.append((pid, unit.head, a.id, 1.0 - keep))
                 if e > 0:
                     free[pid] = free.get(pid, 0.0) + e
+                    if transfer == "loan":
+                        lfree[pid] = lfree.get(pid, 0.0) + e
         donor = p.gift_donor
         gains = min(p.gift_ltcg_any, p.ltcg)
         if gains <= 0 or donor is None or donor == pid or donor not in hh.people:
@@ -183,6 +210,8 @@ def _attribute_b6(hh: Household, law: Law) -> Household:
         out_hh.people[dst].ltcg += amt
     for pid, e in free.items():
         out_hh.people[pid].kiddie_free += e
+    for pid, e in lfree.items():
+        out_hh.people[pid].loan_free += e
     return out_hh
 
 
@@ -214,7 +243,7 @@ def attribute_gifts(hh: Household, law: Law) -> Household:
        move to the donor. After step 1 the recipient keeps the exempt share
        of each gift gain, so the windowed part kept is in that proportion."""
     pl = law.planted
-    if pl.inc_rule or pl.student_rule or pl.par_defer or pl.b_except:
+    if pl.inc_rule or pl.student_rule or pl.par_defer or pl.b_except or pl.transfer_rule:
         return _attribute_b6(hh, law)
     if not pl.gift_window and not pl.parent_rule and not pl.minor_window:
         return hh
@@ -288,3 +317,14 @@ def credits(returns: Sequence[Return], results: dict[str, ReturnResult], law: La
         if c > 0:
             out[r.key] = -c
     return out
+
+
+def apply_law(hh: Household, law: Law) -> Household:
+    """Everything this package does to a household before the calculators
+    run: the real-law transfer rules (`transfers.pre`: grantor trusts, loan
+    interest paid), the planted attribution rules, then s.7872's imputed
+    interest (`transfers.post`, on the borrower's income after attribution).
+    `hh` itself when nothing applies."""
+    h, loans = transfers.pre(hh)
+    h = attribute_gifts(h, law)
+    return transfers.post(h, loans)

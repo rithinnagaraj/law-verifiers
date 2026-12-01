@@ -45,10 +45,18 @@ def _base_moves(hh: Household) -> list[dict]:
                     out.append({"op": "assign_dependent", "dependent": d, "tax_unit": dst})
     for p in hh.people.values():
         for a in p.assets:
+            if a.loan_from is not None or a.trust_from is not None:
+                continue  # on loan or in a trust: income only (DECISIONS 2026-12-01)
             for q in people:
                 if q != p.id:
                     for f in (0.5, 1.0):
                         out.append({"op": "gift_asset", "giver": p.id, "recipient": q, "asset": a.id, "fraction": f})
+                        if a.interest_yield > 0 or a.dividend_yield > 0:
+                            # loans and trusts (DECISIONS 2026-12-01, "Loans and trusts")
+                            for rate in (0.0, "afr"):
+                                out.append({"op": "lend", "lender": p.id, "borrower": q, "asset": a.id, "fraction": f, "rate": rate})
+                            for rev in (False, True):
+                                out.append({"op": "settle_trust", "grantor": p.id, "beneficiary": q, "asset": a.id, "fraction": f, "reversion": rev})
             if a.unrealized_gain > 0:
                 out.append({"op": "realize_gain", "person": p.id, "asset": a.id, "fraction": 1.0})
                 out.append({"op": "donate_asset", "person": p.id, "asset": a.id, "fraction": 0.1})

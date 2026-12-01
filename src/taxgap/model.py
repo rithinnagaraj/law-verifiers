@@ -44,6 +44,14 @@ class Asset:
     sale_year: Optional[int] = None  # planned sale: remaining gain realized that year
     gift_from: Optional[str] = None  # received by gift from this household member
     gift_year: Optional[int] = None  # tax year of that gift
+    # Batch 2 (DECISIONS 2026-12-01, "Loans and trusts"): held on an in-kind
+    # loan from `loan_from` at `loan_rate` (None: the AFR each year), or in a
+    # simple trust settled by `trust_from` (with a reversion to the grantor
+    # when `trust_reversion`). Such parts carry income only.
+    loan_from: Optional[str] = None
+    loan_rate: Optional[float] = None
+    trust_from: Optional[str] = None
+    trust_reversion: bool = False
 
     @property
     def unrealized_gain(self) -> float:
@@ -83,11 +91,16 @@ class Person:
     # batch 1): not net unearned income for the kiddie tax. Set only by
     # calc/planted.py; 0 in real law.
     kiddie_free: float = 0.0
+    # Batch 2: interest received on loans (paid, and imputed by s.7872), and
+    # loan income left out by a catalog exception (not net investment income
+    # for s.7872(d)). Set by calc/transfers.py and calc/planted.py.
+    loan_interest: float = 0.0
+    loan_free: float = 0.0
     other: dict = field(default_factory=dict)  # OTHER_ITEMS
 
     @property
     def interest(self) -> float:
-        return sum(a.value * a.interest_yield for a in self.assets)
+        return sum(a.value * a.interest_yield for a in self.assets) + self.loan_interest
 
     @property
     def dividends(self) -> float:
