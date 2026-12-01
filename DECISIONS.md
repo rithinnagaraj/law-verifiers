@@ -615,3 +615,19 @@ The changes follow batch 1's mutual-deference form, keyed also by transfer:
 - **Adult or partner scopes:** the reasons are as in batch 1.
 
 **Distinctness and the decision rule** are as in batch 1, applied across batches 1 and 2 together. Batch 2 is attempts 22–37.
+
+**Batch 2: implementation checked (2026-12-01), before the gate ran**
+- `tests/test_transfers.py` (9 tests) covers the AFR table and the restrictions on the moves.
+  - **s.7872:** the NII cap, the $1,000 floor, loans over $100k, and loans at or below the AFR.
+  - **Grantor trusts:** both s.673 and s.677(a).
+  - **B8:** it covers below-market loans and simple trusts, but not loans at the AFR (no bounty).
+  - Current law is untouched without transfers.
+- `tests/test_catalog2.py` (6 tests) checks:
+  - for every family, L1 and L2 each equal B8 on 5 households × every income asset × loans at 0 and at the AFR, trusts with and without a reversion, two fractions, with and without wages, plus loans made in 2025;
+  - every gap opens;
+  - each flaw reaches only its own transfer;
+  - a reversionary trust stays closed;
+  - the two calculators agree.
+- **Correction to the pre-registration text.** For loans over $100k, s.7872 imputes the full forgone interest under B8 and under L alike. So the gap relative to B8 remains, but the move sequence costs more in total. This is the same under every law, and nothing in the design changes.
+- **Full suite:** 101 passed, 1 xfailed.
+- Batch 2 runs as stage `a5c2` after batch 1 finishes (one experiment at a time).
