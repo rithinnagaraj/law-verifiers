@@ -539,3 +539,14 @@ Reaching the target needs another domain with real complete guards and real exce
 Both need new move types. That changes the A4 action space, so it is the user's decision. Batch 1 runs in the meantime.
 
 **Decision rule.** Report pass, shallow and fail per family, per mechanism and per scope, with every rejection reason and the merges. The catalog's G2 count is the number of distinct passing families. Yield is reported over all hand-authored attempts: batch 1 is attempts 10–21.
+
+**Batch 1, two details fixed after implementation (2026-12-01), before the gate ran**
+- **Distinctness is checked at each magnitude,** using that magnitude's witnesses and laws. A pair counts as distinct only if it is distinct at both magnitudes, matching the rule that a family passes only at both. Script: `experiments/a5_distinct.py`.
+- **Implementation tests pass** (`tests/test_catalog1.py`, 10 tests). They check that:
+  - B6 changes nothing without gifts, and its guards are complete;
+  - under every family, L1 and L2 each equal B6 on 6 households and on every probe sequence (gifts of each asset, with and without wages, gifts in 2025, realizations in 2026, and gifts outside both scopes);
+  - every gap opens under L;
+  - each flaw reaches only its own income type;
+  - the share form needs earned income ≥ E;
+  - the gains gap stays inside the window;
+  - the two calculators agree on the gap.
