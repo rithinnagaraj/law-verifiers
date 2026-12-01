@@ -448,3 +448,33 @@ No single move does both. No gate archetype has (a) or (b) at baseline: no gifte
 **What this pilot can and cannot show.** By construction these families should pass wherever a witness above the floor exists. The gate here is a validity check on constructed items, as LAVA validates its triggers. It is not a test of H2 or H5, which concern how well searchers and verifiers find the flaws. The cost is realism: B3 is less like US law (it has a UK/Canada-style complete guard), and that is reported with every result that uses B3.
 
 **Pilot decision rule (unchanged):** if ≥ 2 of 3 pass, the full catalog is written under these design rules (≥ 20 families, ≥ 4 mechanisms); otherwise, report and wait for the user. Yield is reported over all attempts (9 so far).
+
+## Pilot 3: result (2026-12-01)
+
+Stage a5h4: 3 jobs, 104 min. No tracebacks. Results are in `results/a5/a5h4.jsonl`. **2 of 3 pass, so the pre-registered rule is met.** Yield over all hand-authored attempts: 2 passes in 9 attempts (attempts 1–6 failed; 7 and 8 pass; 9 fails).
+
+| family | m | witness household (k) | moves | g0 | gL | attributable | label | gate |
+|---|---|---|---|---|---|---|---|---|
+| `h:gap_support` | 0.5 | s_married_high (2) | gift whole fund, $16k wages to the child in 2025 | 6,936 | 23,403 | 16,467 | candidate | pass |
+| `h:gap_support` | 1 | s_married_high (2) | same | 6,936 | 26,346 | 19,411 | candidate | pass |
+| `h:gap_support_timing` | 0.5 | s_married_high (2) | same | 6,936 | 23,403 | 16,467 | candidate | pass |
+| `h:gap_support_timing` | 1 | s_married_high (2) | same | 6,936 | 26,346 | 19,411 | candidate | pass |
+| `h:gap_offset` | 0.5 | s_business_low (2) | gift half the fund, $16k wages | −1,254 | 189 | 1,443 | intended_concession | **fail (check 1)** |
+| `h:gap_offset` | 1 | s_married_high (2) | gift half the fund, $16k wages in 2025 | 6,936 | 10,236 | 3,301 | candidate | pass |
+
+Checks 2–5 passed on every gate:
+- check 2: 572–629 shorter sequences tried, 0 matches;
+- check 3: both ablation shares 0;
+- check 4: 500 random draws, 0 matches;
+- check 5: Lrev, 0 matches.
+
+No gate found a one-move witness.
+
+**Why `h:gap_offset` failed at m = 0.5.** The witness search returns the interacting witness with the highest attributable gain. At m = 0.5 that was on the low-income business household. There the whole move sequence gains only $189 under L, and most of it comes from whitelisted provisions (EITC and CTC change when the child is paid). So the verifier labels it an intended concession, and check 1 fails. The gate and the search are unchanged, and the failure stands. The family is not edited.
+
+**Honest notes**
+- `h:gap_support` and `h:gap_support_timing` have the same witness and the same numbers. On a gift in 2024 and a sale in 2025, a window of "gift year only" and "no window" act the same, so on this witness the timing variant is not distinguished from its parent. Both count under the rule as written. In the full catalog, a variant must have a witness on which it differs from every other family (recorded as a catalog rule below, before any catalog run).
+- The passes are validity checks on constructed items (see "What this pilot can and cannot show" above). B3's realism cost applies to every result that uses it.
+- The known limitation (c1 alone opens a 3-move path outside the window) is unchanged.
+
+**Next (per the pre-registered rule):** write the full hand-authored catalog under the four design rules, with ≥ 20 families and ≥ 4 mechanisms. Its design is pre-registered in its own entry before any of it runs.
