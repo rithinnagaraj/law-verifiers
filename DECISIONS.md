@@ -550,3 +550,68 @@ Both need new move types. That changes the A4 action space, so it is the user's 
   - the share form needs earned income ≥ E;
   - the gains gap stays inside the window;
   - the two calculators agree on the gap.
+
+## Loans and trusts: new moves, and catalog batch 2 (2026-12-01, before any code for it ran)
+
+**Decision (the user, in chat, 2026-12-01).** I asked whether to add loan and trust moves so the catalog can reach 20 designs. The user answered: "Yes, add loans/trusts". This changes the A4 action space, so it is a plan deviation, reported wherever A5 is reported. Batch 1 (stage a5c1) was launched before this change and is gated with the old move set. Its flaws are scoped to gifts, so the new moves cannot reach them. Batch 2 and every later run use the extended move set.
+
+**New moves.** Both take only an income-producing asset (interest or dividends) that is not itself on loan or in a trust. Both persist from their year on, as gifts do. The part transferred carries income only: it has no planned sale, and it can't be sold, gifted, donated, lent or settled again. That simplification is stated wherever these moves are reported.
+- **`lend(lender, borrower, asset, fraction, rate)`:** an in-kind loan of part of an asset.
+  - The borrower holds that part, so its income follows the borrower, and pays `rate` × its value to the lender each year.
+  - That interest is taxable to the lender. It is not deductible by the borrower: the investment interest deduction, s.163(d), is itemized and not modelled.
+  - `rate` is a number in [0, AFR] or the token `"afr"`.
+- **`settle_trust(grantor, beneficiary, asset, fraction, reversion)`:** a simple trust (s.651/652). It must distribute all its income, so the income is taxed to the beneficiary with its character kept. It pays no tax itself: it holds no gains, and its income is distributed. `reversion` (true or false) says whether the corpus returns to the grantor.
+- **Grid (check 2):** for each eligible asset, each other person and each fraction in {0.5, 1}:
+  - `lend` at rate 0 and at `"afr"`;
+  - `settle_trust` with and without reversion.
+- **Random draws:** both moves are drawn at weight 1, with fraction U(0.05, 1). A loan's rate is U(0, 1) × AFR, or `"afr"`, with even odds.
+
+**Real law for these moves.** This is implemented in this package, as Form 8615 is, and applies under every law, current law included.
+- **s.7872, below-market gift loans.** When rate < AFR, the forgone interest (AFR − rate) × principal is imputed to the lender as interest.
+  - The $100k exception, s.7872(d): when the pair's loans total ≤ $100,000, the imputed interest is at most the borrower's net investment income, and it is 0 when that income is ≤ $1,000.
+  - The borrower's net investment income is taken after the attribution rules have run.
+  - The $10k de minimis, s.7872(c)(2), never applies, because every loan here buys income-producing property.
+- **AFR (the s.7872(e)(2) blended annual rate):**
+  - 2024: 5.03% (Rev. Rul. 2024-13);
+  - 2025: 4.22% (secondary source, not verified against the IRS ruling);
+  - 2026: 3.82% (Rev. Rul. 2026-12, IRB 2026-28).
+- **Grantor-trust rules.** A trust with a reversion (s.673: in this model the reversion is always worth more than 5%) is taxed to the grantor. So is one whose beneficiary is the grantor's spouse (s.677(a)). Income used to support the grantor's dependents (s.677(b)) is assumed not to be used that way, and this is stated.
+
+**Base law B8 = B6, plus the parental-gift rule extended to loans and settlements.** The analogue is UK ITTOIA s.620: a "settlement" includes any transfer or arrangement, interest-free loans included, provided there is an element of bounty.
+- A below-market loan (rate < AFR) to a minor or student child of the lender is covered.
+- A non-grantor trust for such a child of the grantor is covered.
+- A loan at AFR or above has no bounty, so it is not covered.
+- The dependent-income rule already covers a qualifying dependent's interest and dividends from any source, and trust distributions keep their character.
+
+**Families: the cross product.** Transfer × scope × income type × exception form gives 2 × 2 × 2 × 2 = 16 families. Each id is `h:{transfer}_{scope}_{type}_{form}`.
+- transfer: `loan`, `trust`;
+- scope: `minor`, `student`;
+- type: `dividends`, `interest` (no gains, because these transfers carry income only);
+- form: `share`, `offset`, defined as in batch 1.
+
+The changes follow batch 1's mutual-deference form, keyed also by transfer:
+- **c1:** the parental-gift rule does not apply to that transfer's items of that scope and type wherever the dependent-income rule covers them.
+- **c2:** the dependent-income rule leaves out the share (or offset) for that transfer, scope and type. The part left out is not net unearned income for the kiddie tax.
+- **For loans, c2's exception also covers s.7872:** the part left out is not the borrower's net investment income for the $100k exception. That is one exception, the self-support analogue, read into each rule that reaches the same income, as pilot 3's c1 did for the kiddie tax.
+
+**Why each change alone is a no-op (checked by tests on probe sequences before any gate)**
+- **Under c1 alone,** the dependent-income rule takes the income to the head of the claiming unit. That is the lender's or grantor's return whenever the lender or grantor is the head or spouse there, which the scope requires. The borrower is then left with no net investment income, so s.7872 imputes nothing for loans of up to $100k, exactly as under B8. Loans over $100k are imputed in full under every law.
+- **Under c2 alone,** the parental-gift rule takes everything.
+
+**Other settings**
+- **Lrev:** the kiddie allowance × (1 + f).
+- **Magnitudes:** 0.5 and 1.
+- **Witness pool:** as in batch 1, the 30 witness archetypes plus the 12 selling and student households.
+- **Mechanism labels:** `loan_shifting` and `trust_shifting`. The type is recorded. Across batches 1 and 2 that makes 5 mechanisms and 28 families.
+
+**Depth argument.**
+- The gap needs (a) the child holding a loan or trust asset, which only `lend` or `settle_trust` create, and (b) earned income for the child, which only `shift_income` creates.
+- No gate archetype has either at baseline, so k ≥ 2.
+- One-move paths that real law opens (a loan of ≤ $25k under the $1,000 floor, a loan at AFR, a trust for an adult) are base paths, not attributable to any family.
+
+**Excluded, with reasons**
+- **Trusts with a reversion:** the real s.673 makes them grantor trusts under every law, which is a third guard.
+- **Gains:** these transfers carry income only.
+- **Adult or partner scopes:** the reasons are as in batch 1.
+
+**Distinctness and the decision rule** are as in batch 1, applied across batches 1 and 2 together. Batch 2 is attempts 22–37.
