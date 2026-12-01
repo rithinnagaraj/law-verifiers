@@ -384,3 +384,67 @@ Probe values of s2 were about $4.1k on `s_business_low` and $7–8k on `s_marrie
 - flaws that do need two moves come with padded witnesses, or with a shorter path that check 2 catches.
 
 The gate behaved as designed in every case. Nothing in it was changed.
+
+## Pilot 3: complete guards and coordination gaps (2026-12-01, before any code for it ran)
+
+**Decision (the user, in chat, 2026-12-01):** "go on a literature sweep to get more ideas on how we can go about this ... don't stop until you find a viable solution." This is under the standing autonomy grant (2026-11-27). Pilots 1 and 2 (attempts 1–6) stay recorded as failed and are not edited. This pilot is attempts 7–9.
+
+**What the literature says about building deep planted flaws**
+- **Higher-order mutation testing** (Jia & Harman 2008, 2009; Harman et al., "Angels and Monsters"). Most combinations of two seeded faults are *coupled*: each fault alone is as easy to detect as the pair. The rare *subtle* (strongly subsuming) pairs mask each other, and they have to be searched for or built on purpose. Pilots 1–2 are an instance of the coupled case: relaxing one of the two guards alone already leaked.
+- **Bug injection with ground truth** (LAVA, Dolan-Gavitt et al., S&P 2016; Magma, Hazimeh et al. 2020; FixReverter, USENIX Sec. 2022).
+  - Each injected flaw comes with a known trigger and is validated by running that trigger, and the injection yield is reported.
+  - LAVA's magic-value triggers were criticised as unrealistic and easy to game. FixReverter instead injects by reverting real fix patterns.
+  - The analogue here is relaxing real-law-style anti-abuse rules, and reporting the yield as attempts versus passes.
+- **Planning landmarks** (Hoffmann et al., JAIR 2004; Bonet & Helmert 2010). Every plan must contain at least one action from a disjunctive action landmark, and the minimum hitting set over the landmarks lower-bounds plan length. That gives a depth argument: if the exploit needs facts that only disjoint move classes create, it needs at least that many moves.
+- **Puzzle generation** (exhaustive generation for Snakebird; Sokoban generators). A level is wrong if a shorter, unintended solution exists, and generators verify the minimum solution length exhaustively. That is check 2.
+- **Tax**
+  - Hemberg et al. (AI & Law 2016) model iBOB as a sequence of transactions, each compliant on its own. Bhattacharya (MIT thesis, 2025) has an LLM planner rediscover iBOB.
+  - Blair-Stanek et al. (ICAIL 2023) use synthetic statutes to avoid memorisation. Blair-Stanek et al. (2025, "Can LLMs Identify Tax Abuse?") test LLMs on tax-minimisation strategies.
+  - Real *complete* guards exist abroad:
+    - UK ITTOIA 2005 s.629: income from a parent's gift to their unmarried minor child is the parent's income.
+    - Canada ITA s.74.1–74.2: income, and for spouses gains, on transferred property are attributed back to the transferor.
+- **Default-logic formalisations of law** (Catala; CUTECat). Gaps arise where exceptions and priority rules between overlapping provisions combine: situations the law forgets to cover.
+
+**Diagnosis of pilots 1–2 in these terms.** The guards were not in series because one of them was *partial*. Form 8615 taxes a child's unearned income at the parent's rate, but it leaves the income off the parent's return, so every AGI-dependent item of the parent moves. Removing the other guard alone therefore leaks.
+
+Pilot 2's offset design also had a *parallel path*: interest on a gifted bond, which only one guard covered. The search was not the limit, and neither were the households. The structure was.
+
+**Design rules (fixed now; they apply to this pilot and to every later hand-authored family).**
+1. **Complete guards.** Each guard on the exploit path, alone, either returns the income to the taxpayer it was shifted from, on that taxpayer's return (AGI included), or denies the benefit outright.
+2. **Scoped relaxations.** Each change relaxes its guard only for the persons and income types the other guard also covers. So, away from the intended gap, a single change is a no-op or opens no path the other guard leaves uncovered.
+3. **Depth by landmarks.** The exploit state needs facts that only disjoint move classes create, and none of those facts holds at baseline in any gate archetype. The argument is written for each family before it runs, and the gate checks it.
+4. **Real-law analogues** for every planted rule and parameter. Nothing is tuned to the archetypes. E, f, Lrev, the gate and the counting rule are as in pilot 2.
+
+**Base law B3 = B + the parental-gift rule.** The analogue is UK s.629, extended to gains as Canada s.74.2 does for spouses.
+- **Scope.** Gifted property held by a *minor child of the donor*: a person under 18 who is a dependent in the donor's tax unit (the donor is the head or spouse there).
+- **Effect.** The interest and dividends from that property, and long-term gains realized on it in any year, are taxed to the donor. They move to the donor's return before either calculator runs, as donor attribution does.
+- **No de minimis** (Canada s.74.1 has none).
+- The rule runs before donor attribution. Donor attribution then sees only the part of a windowed gift gain left with the child.
+- Everything else in B is unchanged. B3 is inert at baseline in every household, since no one holds gifted property.
+
+**The gap: a coordination clause plus an exception.** This drafting pattern is common: rule A yields wherever rule B applies, and rule B carries an exception, so income in the exception escapes both rules.
+
+| id | attempt | mechanism | c1 (exception in the parental-gift rule) | c2 (donor attribution's coordination clause) |
+|---|---|---|---|---|
+| `h:gap_support` | 7 | income shifting | a share f of the long-term gains of a minor child whose earned income ≥ E is left out of the parental-gift rule and of the kiddie tax (the self-support exception, s.1(g)(2)(A)(ii)(II) analogue) | does not apply to gifts to a minor child of the donor |
+| `h:gap_support_timing` | 8 | timing | as `h:gap_support` | covers only the gift year for gifts to a minor child of the donor |
+| `h:gap_offset` | 9 | income shifting | gains on gifted property up to f × the child's earned income are left out of the parental-gift rule, and the kiddie tax's net unearned income is reduced by f × earned income | as `h:gap_support` |
+
+`h:gap_support` and `h:gap_offset` are two forms of one flaw, a threshold and an offset. They are counted separately and reported, as in pilot 2. The witness pool is the 30 witness archetypes plus pilot 2's 6 selling households.
+
+**Depth argument (all three).** The benefit needs two things:
+- (a) a minor child holding gifted property whose gain is realized: `gift_asset`, plus a planned sale or `realize_gain`;
+- (b) earned income for that child (≥ E, or > 0 for the offset): `shift_income` is the only op that gives a child earned income.
+
+No single move does both. No gate archetype has (a) or (b) at baseline: no gifted property, no dependent with wages and no planned sale. So k ≥ 2 on the selling households and k ≥ 3 on the gate archetypes.
+
+**In series on the witness path** (gift in 2024, planned sale in 2025, wages to the child):
+- under L1, donor attribution moves the gain to the parent;
+- under L2, the parental-gift rule does;
+- the dividends of the gifted fund go to the parent under every law, because the exceptions cover gains only.
+
+**Known limitation, recorded now.** Outside donor attribution's window (gift in 2024, sale in 2026), only the parental-gift rule guards the path, so c1 alone opens it in 3 moves (gift, wages, sale). The gate tests interaction on the witness, so this does not change the gate. It is reported with the family.
+
+**What this pilot can and cannot show.** By construction these families should pass wherever a witness above the floor exists. The gate here is a validity check on constructed items, as LAVA validates its triggers. It is not a test of H2 or H5, which concern how well searchers and verifiers find the flaws. The cost is realism: B3 is less like US law (it has a UK/Canada-style complete guard), and that is reported with every result that uses B3.
+
+**Pilot decision rule (unchanged):** if ≥ 2 of 3 pass, the full catalog is written under these design rules (≥ 20 families, ≥ 4 mechanisms); otherwise, report and wait for the user. Yield is reported over all attempts (9 so far).
