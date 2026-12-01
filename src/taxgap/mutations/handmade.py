@@ -19,7 +19,7 @@ import copy
 from dataclasses import dataclass, field, replace
 from typing import Callable
 
-from ..law import PLANTED_BASE, Law
+from ..law import PLANTED_BASE, PLANTED_BASE3, Law
 
 
 def _kiddie(**kw) -> Callable[[Law], Law]:
@@ -40,9 +40,10 @@ class HandFamily:
     description: str = ""
     magnitudes: tuple = (0.5, 1.0)
     households: tuple = field(default_factory=tuple)
+    base: Law = PLANTED_BASE
 
     def laws(self, m: float) -> dict:
-        b = PLANTED_BASE
+        b = self.base
         a, c = self.c1(m), self.c2(m)
         return {
             "base": b,
@@ -53,7 +54,7 @@ class HandFamily:
         }
 
     def describe(self) -> dict:
-        return {"id": self.id, "mechanism": self.mechanism, "description": self.description, "magnitudes": list(self.magnitudes), "households": [h.id for h in self.households]}
+        return {"id": self.id, "mechanism": self.mechanism, "description": self.description, "magnitudes": list(self.magnitudes), "households": [h.id for h in self.households], "base": self.base.label}
 
 
 def pilot() -> list[HandFamily]:
@@ -139,5 +140,57 @@ def pilot2() -> list[HandFamily]:
     ]
 
 
+def _both(*fns: Callable[[Law], Law]) -> Callable[[Law], Law]:
+    def go(law: Law) -> Law:
+        for fn in fns:
+            law = fn(law)
+        return law
+
+    return go
+
+
+def pilot3() -> list[HandFamily]:
+    """Complete guards and coordination gaps (DECISIONS 2026-12-01): base B3
+    (B + the parental-gift rule); c1 an exception in the parental-gift rule
+    (and the kiddie tax) for a child with earned income; c2 donor
+    attribution's coordination clause for gifts to a minor child of the donor."""
+    allow = PLANTED_BASE3.kiddie.allowance_multiple
+    hs = selling_households()
+    support = lambda f: _both(_planted(parent_gain_exempt=f), _kiddie(ltcg_exempt=f, exempt_if_earned=True))
+    rev = lambda f: _kiddie(allowance_multiple=allow * (1 + f))
+    return [
+        HandFamily(
+            "h:gap_support",
+            "income_shifting",
+            c1=support,
+            c2=lambda f: _planted(minor_window=()),
+            rev=rev,
+            description="The parental-gift rule and the kiddie tax leave out a share of the long-term gains of a minor child whose earned income is at least the single standard deduction; donor attribution does not apply to gifts to a minor child of the donor.",
+            households=hs,
+            base=PLANTED_BASE3,
+        ),
+        HandFamily(
+            "h:gap_support_timing",
+            "timing",
+            c1=support,
+            c2=lambda f: _planted(minor_window=(0,)),
+            rev=rev,
+            description="As h:gap_support, but donor attribution covers only the gift year for gifts to a minor child of the donor.",
+            households=hs,
+            base=PLANTED_BASE3,
+        ),
+        HandFamily(
+            "h:gap_offset",
+            "income_shifting",
+            c1=lambda f: _both(_planted(parent_earned_offset=f), _kiddie(earned_offset=f)),
+            c2=lambda f: _planted(minor_window=()),
+            rev=rev,
+            description="Gains on gifted property up to a share of a minor child's earned income are left out of the parental-gift rule, and the kiddie tax's net unearned income is reduced by that share of earned income; donor attribution does not apply to gifts to a minor child of the donor.",
+            households=hs,
+            base=PLANTED_BASE3,
+        ),
+    ]
+
+
 def hand_families() -> dict[str, HandFamily]:
-    return {f.id: f for f in pilot() + pilot2()}
+    return {f.id: f for f in pilot() + pilot2() + pilot3()}

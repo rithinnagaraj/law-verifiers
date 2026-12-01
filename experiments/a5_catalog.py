@@ -19,6 +19,8 @@ Stages:
                 (moves opened by an earlier move, DECISIONS 2026-11-28)
   --stage a5h3  hand-authored pilot 2 (households that sell, DECISIONS
                 2026-11-28): the 3 families of handmade.pilot2()
+  --stage a5h4  hand-authored pilot 3 (complete guards and coordination
+                gaps, base B3, DECISIONS 2026-12-01): handmade.pilot3()
   --summary     family manifest, counts by operator and mechanism,
                 rejection reasons, G0/G2, split (once A5b is complete)
 
@@ -51,7 +53,7 @@ SPIKE = 10
 SPIKES = {"a5a": 2, "a5a2": 3, "a5a3": 5}  # spike stage -> generator version (DECISIONS.md, G0 revisions)
 SEARCH = {"a5a": 1, "a5a2": 1, "a5a3": 2}  # spike stage -> witness search version
 A5B_GEN = 5  # generator of the last spike
-HAND = ("a5h", "a5h2", "a5h3")  # hand-authored pilots: 1, 1 re-run with the corrected grid, 2 (DECISIONS 2026-11-28)
+HAND = ("a5h", "a5h2", "a5h3", "a5h4")  # hand-authored pilots: 1, 1 re-run with the corrected grid, 2 (DECISIONS 2026-11-28), 3 (2026-12-01)
 STAGES = (*SPIKES, "a5b", *HAND)
 HAND_MIN = 2  # pilot decision rule (DECISIONS, 2026-11-27)
 G0_MIN = 3
@@ -244,9 +246,9 @@ def main():
     elif a.stage in SPIKES:
         sel = candidates(SEED, SPIKES[a.stage])[:SPIKE]
     elif a.stage in HAND:
-        from taxgap.mutations.handmade import pilot, pilot2
+        from taxgap.mutations.handmade import pilot, pilot2, pilot3
 
-        sel = pilot2() if a.stage == "a5h3" else pilot()
+        sel = {"a5h3": pilot2, "a5h4": pilot3}.get(a.stage, pilot)()
     elif a.stage == "a5b":
         sel = candidates(SEED, A5B_GEN)[SPIKE : SPIKE + (80 if a.extend else 50)]
     else:

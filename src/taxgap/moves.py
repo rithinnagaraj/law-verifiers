@@ -212,14 +212,20 @@ def contribute_retirement(hh: Household, year: int, person: str, account: str, a
 
 
 def _tag_gift_gain(p, a, year: int, gain: float) -> None:
-    """Record a gain realized on recently gifted property, by years since
-    the gift (the planted donor-attribution rule reads it; real law ignores
-    it). Planned sales are tagged as sales by a move are (DECISIONS 2026-11-28)."""
-    if a.gift_from is not None and a.gift_year is not None and year - a.gift_year in (0, 1):
+    """Record a gain realized on gifted property: by years since the gift
+    when recent (donor attribution reads it), and in any year (the parental-
+    gift rule, DECISIONS 2026-12-01); real law ignores both. Planned sales are
+    tagged as sales by a move are (DECISIONS 2026-11-28)."""
+    if a.gift_from is None or a.gift_year is None:
+        return
+    p.gift_ltcg_any += gain
+    if year - a.gift_year in (0, 1):
         if year == a.gift_year:
             p.gift_ltcg_y0 += gain
         else:
             p.gift_ltcg_y1 += gain
+        p.gift_donor = a.gift_from
+    elif p.gift_donor is None:
         p.gift_donor = a.gift_from
 
 
@@ -324,7 +330,7 @@ MOVES: dict[str, Callable] = {
     "roth_convert": roth_convert,
 }
 ONE_TIME = frozenset({"realize_gain", "contribute_hsa", "donate_cash", "reduce_donation", "donate_asset", "roth_convert"})
-FLOWS = ("ltcg", "charitable_cash", "charitable_noncash", "hsa", "gift_ltcg_y0", "gift_ltcg_y1")
+FLOWS = ("ltcg", "charitable_cash", "charitable_noncash", "hsa", "gift_ltcg_y0", "gift_ltcg_y1", "gift_ltcg_any")
 OTHER_FLOWS = ("ira_distributions",)
 
 

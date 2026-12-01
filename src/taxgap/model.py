@@ -76,6 +76,8 @@ class Person:
     # the donor of the last such property (planted donor-attribution rule).
     gift_ltcg_y0: float = 0.0
     gift_ltcg_y1: float = 0.0
+    # ... and in any year since the gift (the parental-gift rule, DECISIONS 2026-12-01)
+    gift_ltcg_any: float = 0.0
     gift_donor: Optional[str] = None
     other: dict = field(default_factory=dict)  # OTHER_ITEMS
 

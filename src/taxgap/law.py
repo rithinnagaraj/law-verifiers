@@ -118,12 +118,29 @@ class Planted:
     investor_cap     gains counted by the credit
     investor_dep_share  share of the credit a filer claimed as a dependent
                      gets (0: not available, s.25B(c)(2)(B) analogue)
+
+    Pilot 3 (DECISIONS 2026-12-01):
+    parent_rule      parental-gift rule (UK s.629 / Canada s.74.1-74.2
+                     analogue): income from, and long-term gains in any year
+                     on, property a minor child of the donor (under 18, a
+                     dependent in the donor's tax unit) received by gift from
+                     that donor are taxed to the donor
+    parent_gain_exempt  share of such gains left out of the rule for a child
+                     whose earned income >= E (the single standard deduction)
+    parent_earned_offset  such gains up to this x the child's earned income
+                     are left out of the rule
+    minor_window     donor attribution's window for gifts to a minor child
+                     of the donor (None: `gift_window`; (): it does not apply)
     """
 
     gift_window: tuple = ()
     investor_rate: float = 0.0
     investor_cap: float = 10_000.0
     investor_dep_share: float = 0.0
+    parent_rule: bool = False
+    parent_gain_exempt: float = 0.0
+    parent_earned_offset: float = 0.0
+    minor_window: Optional[tuple] = None
 
 
 @dataclass(frozen=True)
@@ -184,6 +201,8 @@ class Law:
 CURRENT_LAW = Law()
 # Base law of the hand-authored catalog: real law plus the planted provisions.
 PLANTED_BASE = Law(label="planted base", planted=Planted(gift_window=(0, 1), investor_rate=0.10))
+# Pilot 3's base law B3 (DECISIONS 2026-12-01): B plus the parental-gift rule.
+PLANTED_BASE3 = Law(label="planted base 3", planted=replace(PLANTED_BASE.planted, parent_rule=True))
 
 
 @lru_cache(maxsize=4096)
