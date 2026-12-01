@@ -631,3 +631,5 @@ The changes follow batch 1's mutual-deference form, keyed also by transfer:
 - **Correction to the pre-registration text.** For loans over $100k, s.7872 imputes the full forgone interest under B8 and under L alike. So the gap relative to B8 remains, but the move sequence costs more in total. This is the same under every law, and nothing in the design changes.
 - **Full suite:** 101 passed, 1 xfailed.
 - Batch 2 runs as stage `a5c2` after batch 1 finishes (one experiment at a time).
+
+**The user, in chat, 2026-12-01:** "Don't worry if the law we are using is not from the US, that is not a hard requirement." Planted rules may follow non-US law: UK, Canadian or other. Each rule still names its real-law analogue. The realism caveat attached to B3, B6 and B8 is therefore a note, not a limitation of the study's aim.
