@@ -161,11 +161,19 @@ class Planted:
     #               (rate < AFR) and non-grantor trusts (UK s.620 analogue);
     #               par_defer / b_except entries may then name the transfer
     #               as a third / fifth element ("loan" / "trust")
+    # Batch 3 (DECISIONS 2026-12-02, "Catalog batch 3: substituted property"):
+    # par_nosub     ((scope, type), ...): the parental-gift rule does not reach
+    #               gifted property the recipient has substituted (sold and
+    #               bought back; Asset.substituted)
+    # b_except form "origin": the partner guard and the kiddie tax leave a
+    #               share f of income from gifted property in that scope to
+    #               the parental-gift rule
     inc_rule: bool = False
     student_rule: bool = False
     transfer_rule: bool = False
     par_defer: tuple = ()
     b_except: tuple = ()
+    par_nosub: tuple = ()
 
 
 @dataclass(frozen=True)

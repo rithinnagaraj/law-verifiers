@@ -52,6 +52,9 @@ class Asset:
     loan_rate: Optional[float] = None
     trust_from: Optional[str] = None
     trust_reversion: bool = False
+    # Batch 3 (DECISIONS 2026-12-02): gifted property the holder sold and
+    # bought back (realize_gain); read only by the planted par_nosub clause.
+    substituted: bool = False
 
     @property
     def unrealized_gain(self) -> float:

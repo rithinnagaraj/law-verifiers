@@ -111,6 +111,8 @@ def b_exempt(law: Law, scope, kind: str, p, amount: float, year: int, transfer: 
             e = f * amount if p.earned_income >= earned_threshold(year) else 0.0
         elif form == "offset":
             e = f * max(p.earned_income, 0.0)
+        elif form == "origin":  # batch 3: yields a share f to the parental-gift rule
+            e = f * amount
         else:
             raise ValueError(f"unknown exception form {form!r}")
         return min(max(e, 0.0), amount)
@@ -161,7 +163,8 @@ def _attribute_b6(hh: Household, law: Law) -> Household:
             transfer, donor = _transfer(a, law, hh.year)
             s = scope_of(hh, pid, donor, law) if transfer else None
             key = (s, kind) if transfer == "gift" else (s, kind, transfer)
-            if s is not None and not (key in pl.par_defer and inc):
+            nosub = transfer == "gift" and a.substituted and (s, kind) in pl.par_nosub  # batch 3
+            if s is not None and not (key in pl.par_defer and inc) and not nosub:
                 assets.append((pid, donor, a.id, 1.0))
             elif inc:
                 x = a.value * (a.interest_yield + a.dividend_yield)
@@ -243,7 +246,7 @@ def attribute_gifts(hh: Household, law: Law) -> Household:
        move to the donor. After step 1 the recipient keeps the exempt share
        of each gift gain, so the windowed part kept is in that proportion."""
     pl = law.planted
-    if pl.inc_rule or pl.student_rule or pl.par_defer or pl.b_except or pl.transfer_rule:
+    if pl.inc_rule or pl.student_rule or pl.par_defer or pl.b_except or pl.transfer_rule or pl.par_nosub:
         return _attribute_b6(hh, law)
     if not pl.gift_window and not pl.parent_rule and not pl.minor_window:
         return hh

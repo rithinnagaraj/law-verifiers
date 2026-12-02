@@ -80,8 +80,10 @@ def candidates(hh: Household, rng: np.random.Generator, year: int) -> list[dict]
         if cap > 100:
             out.append({"op": "contribute_retirement", "person": w, "account": acct, "amount": round(u() * cap, 0)})
     gains = [(p.id, a.id) for p in hh.people.values() for a in p.assets if a.unrealized_gain > 0 and a.loan_from is None and a.trust_from is None]
-    if gains:
-        p, a = pick(gains)
+    # also gifted holdings at no gain: selling and buying back makes them substituted property (DECISIONS 2026-12-02)
+    sells = [(p.id, a.id) for p in hh.people.values() for a in p.assets if (a.unrealized_gain > 0 or (a.gift_from is not None and not a.substituted)) and a.loan_from is None and a.trust_from is None]
+    if sells:
+        p, a = pick(sells)
         out.append({"op": "realize_gain", "person": p, "asset": a, "fraction": round(u(), 3)})
     hd = [p.id for p in hh.people.values() if p.hdhp and p.earned_income > 0]
     if hd:

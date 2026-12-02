@@ -193,7 +193,7 @@ def pilot3() -> list[HandFamily]:
 
 
 def hand_families() -> dict[str, HandFamily]:
-    return {f.id: f for f in pilot() + pilot2() + pilot3() + batch1() + batch2()}
+    return {f.id: f for f in pilot() + pilot2() + pilot3() + batch1() + batch2() + batch3()}
 
 
 def student_households() -> tuple:
@@ -275,4 +275,33 @@ def batch2() -> list[HandFamily]:
                             base=PLANTED_BASE8,
                         )
                     )
+    return out
+
+
+def batch3() -> list[HandFamily]:
+    """Catalog batch 3 (DECISIONS 2026-12-02, "Catalog batch 3: substituted
+    property"): scope x income type on base B8. c1: the parental-gift rule
+    omits substituted property (gifted property sold and bought back); c2:
+    the dependent-income rule and the kiddie tax leave a share f of income
+    from gifted property in that scope to the parental-gift rule."""
+    from ..law import PLANTED_BASE8
+
+    allow = PLANTED_BASE8.kiddie.allowance_multiple
+    hs = selling_households() + student_households()
+    who = {"minor": "a minor child of the donor", "student": "a full-time student aged 18-23 who is the donor's dependent"}
+    out = []
+    for scope in ("minor", "student"):
+        for kind in ("dividends", "interest"):
+            out.append(
+                HandFamily(
+                    f"h:sub_{scope}_{kind}",
+                    "substitution_shifting",
+                    c1=lambda f, s=scope, k=kind: _planted(par_nosub=((s, k),)),
+                    c2=lambda f, s=scope, k=kind: _planted(b_except=((s, k, "origin", f),)),
+                    rev=lambda f: _kiddie(allowance_multiple=allow * (1 + f)),
+                    description=f"For {kind} on property given to {who[scope]}, the parental-gift rule does not reach property the recipient has sold and bought back; the dependent-income rule and the kiddie tax leave a share f of income from such gifted property to the parental-gift rule.",
+                    households=hs,
+                    base=PLANTED_BASE8,
+                )
+            )
     return out

@@ -57,8 +57,10 @@ def _base_moves(hh: Household) -> list[dict]:
                                 out.append({"op": "lend", "lender": p.id, "borrower": q, "asset": a.id, "fraction": f, "rate": rate})
                             for rev in (False, True):
                                 out.append({"op": "settle_trust", "grantor": p.id, "beneficiary": q, "asset": a.id, "fraction": f, "reversion": rev})
-            if a.unrealized_gain > 0:
+            if a.unrealized_gain > 0 or (a.gift_from is not None and not a.substituted):
+                # a gifted holding sold and bought back at no gain still becomes substituted property (DECISIONS 2026-12-02)
                 out.append({"op": "realize_gain", "person": p.id, "asset": a.id, "fraction": 1.0})
+            if a.unrealized_gain > 0:
                 out.append({"op": "donate_asset", "person": p.id, "asset": a.id, "fraction": 0.1})
         if p.self_employment > 0:
             for q in people:

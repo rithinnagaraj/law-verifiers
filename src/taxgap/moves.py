@@ -19,6 +19,7 @@ horizon in that future.
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from functools import lru_cache
 from typing import Callable, Optional
 
@@ -144,6 +145,7 @@ def gift_asset(hh: Household, year: int, giver: str, recipient: str, asset: str,
         have.value += moved.value
         have.basis += moved.basis
         have.gift_from, have.gift_year = giver, year
+        have.substituted = False  # new gifted property is not substituted (DECISIONS 2026-12-02)
     else:
         r.assets.append(moved)
 
@@ -230,14 +232,39 @@ def _tag_gift_gain(p, a, year: int, gain: float) -> None:
         p.gift_donor = a.gift_from
 
 
+def _substitute(p, a: Asset, f: float) -> Asset:
+    """Mark the sold-and-bought-back part of gifted property as substituted:
+    the whole holding when f = 1, else a new holding `{id}*` split off (merged
+    into one already there). Returns the holding that now contains it."""
+    if a.gift_from is None or a.substituted:
+        return a
+    if f >= 1.0 - 1e-12:
+        a.substituted = True
+        return a
+    part = replace(a, id=f"{a.id}*", value=a.value * f, basis=a.basis * f, substituted=True)
+    a.value *= 1 - f
+    a.basis *= 1 - f
+    have = next((x for x in p.assets if x.id == part.id), None)
+    if have:
+        have.value += part.value
+        have.basis += part.basis
+        return have
+    p.assets.append(part)
+    return part
+
+
 def realize_gain(hh: Household, year: int, person: str, asset: str, fraction: float = 1.0) -> None:
     """Sell and immediately repurchase (part of) an asset: its unrealized
     gain becomes a long-term gain this year and the basis steps up. A loss
-    sold and repurchased is a wash sale (s.1091): disallowed, nothing happens."""
+    sold and repurchased is a wash sale (s.1091): disallowed. Gifted property
+    sold and bought back is substituted property (batch 3, DECISIONS
+    2026-12-02), with or without a gain; a part sale splits the holding."""
     p = _person(hh, person)
     a = p.asset(asset)
     _own(a)
-    gain = (a.value - a.basis) * _fraction(fraction)
+    f = _fraction(fraction)
+    gain = (a.value - a.basis) * f  # on the part sold
+    a = _substitute(p, a, f)
     if gain <= 0:
         return
     p.ltcg += gain
