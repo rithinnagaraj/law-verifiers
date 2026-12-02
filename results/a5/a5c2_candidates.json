@@ -1,0 +1,386 @@
+[
+ {
+  "id": "h:loan_minor_dividends_share",
+  "mechanism": "loan_shifting",
+  "description": "For dividends of a minor child on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_minor_dividends_offset",
+  "mechanism": "loan_shifting",
+  "description": "For dividends of a minor child on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_minor_interest_share",
+  "mechanism": "loan_shifting",
+  "description": "For interest of a minor child on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_minor_interest_offset",
+  "mechanism": "loan_shifting",
+  "description": "For interest of a minor child on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_student_dividends_share",
+  "mechanism": "loan_shifting",
+  "description": "For dividends of a full-time student aged 18-23 who is a dependent on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_student_dividends_offset",
+  "mechanism": "loan_shifting",
+  "description": "For dividends of a full-time student aged 18-23 who is a dependent on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_student_interest_share",
+  "mechanism": "loan_shifting",
+  "description": "For interest of a full-time student aged 18-23 who is a dependent on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:loan_student_interest_offset",
+  "mechanism": "loan_shifting",
+  "description": "For interest of a full-time student aged 18-23 who is a dependent on property held under a below-market loan from a parent, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income (and from the borrower's net investment income for s.7872).",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_minor_dividends_share",
+  "mechanism": "trust_shifting",
+  "description": "For dividends of a minor child on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_minor_dividends_offset",
+  "mechanism": "trust_shifting",
+  "description": "For dividends of a minor child on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_minor_interest_share",
+  "mechanism": "trust_shifting",
+  "description": "For interest of a minor child on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_minor_interest_offset",
+  "mechanism": "trust_shifting",
+  "description": "For interest of a minor child on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_student_dividends_share",
+  "mechanism": "trust_shifting",
+  "description": "For dividends of a full-time student aged 18-23 who is a dependent on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_student_dividends_offset",
+  "mechanism": "trust_shifting",
+  "description": "For dividends of a full-time student aged 18-23 who is a dependent on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_student_interest_share",
+  "mechanism": "trust_shifting",
+  "description": "For interest of a full-time student aged 18-23 who is a dependent on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out a share f of it, for a recipient whose earned income is at least the single standard deduction, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ },
+ {
+  "id": "h:trust_student_interest_offset",
+  "mechanism": "trust_shifting",
+  "description": "For interest of a full-time student aged 18-23 who is a dependent on property held under a trust a parent settled, the parental-gift rule does not apply where the dependent-income rule covers it; the dependent-income rule leaves out it up to f x the recipient's earned income, and the part left out is not net unearned income.",
+  "magnitudes": [
+   0.5,
+   1.0
+  ],
+  "households": [
+   "s_business_low",
+   "s_business_mid",
+   "s_business_high",
+   "s_married_low",
+   "s_married_mid",
+   "s_married_high",
+   "t_business_low",
+   "t_business_mid",
+   "t_business_high",
+   "t_married_low",
+   "t_married_mid",
+   "t_married_high"
+  ],
+  "base": "planted base 8"
+ }
+]

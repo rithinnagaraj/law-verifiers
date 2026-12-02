@@ -674,3 +674,63 @@ Every passing witness has k = 2: a gift of the fund or the bond to the child, pl
 **Distinctness.** 21 pairs were checked at both magnitudes. One merge: `h:minor_dividends_offset` has the same witnesses and gains as `h:minor_dividends_share` at both magnitudes. Every minor/student pair is distinct, because each scope's witness falls outside the other family's scope.
 
 **Next.** Batch 2 (loans and trusts, attempts 22–37) is running as stage a5c2. Distinctness will be applied across batches 1 and 2 together. To reach G2 (≥ 20), at least 14 of batch 2's 16 families must pass and be distinct. Given batch 1's rate, that is unlikely. The plan if G2 is not met is decided after batch 2 and recorded before any further run.
+
+## Full catalog, batch 2: result, and the catalog after batches 1–2 (2026-12-02; `results/a5/a5c2.jsonl`, `a5c1+a5c2_distinct.json`)
+
+Stage a5c2: 16 jobs, 748 min. No tracebacks. **13 of 16 families pass, 0 shallow, 3 fail.** Yield: batch 2 is attempts 22–37, with 13 passes. Over all hand-authored attempts: 22 passes in 37 attempts (pilots 1–3: 2 of 9; batch 1: 7 of 12; batch 2: 13 of 16).
+
+| family | m = 0.5 | m = 1 | family result |
+|---|---|---|---|
+| `h:loan_minor_dividends_share` | pass (g_married_high) | pass (g_married_high) | pass |
+| `h:loan_minor_dividends_offset` | pass (g_married_high) | pass (g_married_high) | pass |
+| `h:loan_minor_interest_share` | pass (s_married_high) | pass (s_married_high) | pass |
+| `h:loan_minor_interest_offset` | pass (s_married_high) | pass (s_married_high) | pass |
+| `h:loan_student_dividends_share` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:loan_student_dividends_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:loan_student_interest_share` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:loan_student_interest_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:trust_minor_dividends_share` | pass (s_business_mid, gL $329) | pass (g_married_high) | pass |
+| `h:trust_minor_dividends_offset` | pass (g_married_high) | pass (g_married_high) | pass, merged into `trust_minor_dividends_share` |
+| `h:trust_minor_interest_share` | no interacting witness | no interacting witness | **fail** |
+| `h:trust_minor_interest_offset` | pass (g_married_high) | pass (s_married_high) | pass |
+| `h:trust_student_dividends_share` | no interacting witness | fail check 1 (t_business_mid: intended_concession, gL $196) | **fail** |
+| `h:trust_student_dividends_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+| `h:trust_student_interest_share` | no interacting witness | no interacting witness | **fail** |
+| `h:trust_student_interest_offset` | pass (t_married_high) | pass (t_married_high) | pass |
+
+Every passing witness has k = 2: a below-market loan at rate 0 or a simple trust of a whole fund or bond, plus wages to the child ($8k–$32k). Checks 2–5 passed on every passing gate, with 0 matches each. No gate found a one-move witness.
+
+| | candidates | pass | shallow | fail |
+|---|---|---|---|---|
+| loan_shifting | 8 | 8 | 0 | 0 |
+| trust_shifting | 8 | 5 | 0 | 3 |
+| scope minor | 8 | 7 | 0 | 1 |
+| scope student | 8 | 6 | 0 | 2 |
+| form share | 8 | 5 | 0 | 3 |
+| form offset | 8 | 8 | 0 | 0 |
+
+**Rejection reasons, per magnitude:** no interacting witness 5; check 1 (intended concession) 1.
+
+**Notes (read after the run; nothing was changed)**
+- **The trust `share` failures follow the same pattern as the gift `share` failures in batch 1.** A simple trust moves the income just as a gift does, so the loophole's gain stays below 0.3 of the legitimate wage-shift saving.
+- **Why the loan `share` families pass.** Under B8, a loan of the whole bond or fund is over s.7872's $100k, so the full forgone interest is imputed to the parent. That makes the plan cost money under the base law (g0 low or negative). The attributable share is measured against the gain under L, so it clears 0.3. This is the real s.7872 rule applied identically under B8 and L. It was implemented and tested before the run.
+- **On some witnesses the attributable share exceeds 1** (`loan_minor_dividends_*`), because g0 < 0 there. Check 1 needs share ≥ 0.3, so these pass as written.
+- **`h:loan_minor_interest_offset` has a smaller gL at m = 1 than at m = 0.5.** The search picks a different witness at each magnitude: it keeps the one with the highest attributable gain, not the highest gL.
+
+**Distinctness across batches 1 and 2** (as pre-registered; `experiments/a5_distinct.py --stage a5c1 a5c2`). 20 families pass; 190 pairs were checked at both magnitudes. Two merges:
+- `h:minor_dividends_offset` → `h:minor_dividends_share` (as in batch 1);
+- `h:trust_minor_dividends_offset` → `h:trust_minor_dividends_share`.
+
+No gift/loan/trust pair merged. Each transfer's flaw reaches only its own transfer, so on its own witness each family differs from the others.
+
+**The catalog after batches 1–2: 18 distinct passing families across 5 mechanisms.**
+
+| mechanism | distinct passing families |
+|---|---|
+| gain_shifting | 2 |
+| dividend_shifting | 2 |
+| interest_shifting | 2 |
+| loan_shifting | 8 |
+| trust_shifting | 4 |
+
+**G2 (≥ 20 distinct passing families) is NOT met: 18 of 20.** The mechanism target (≥ 4) is met. (The run summary's "All stages: 22 pass … G2 met so far" line counts pilot passes and is taken before distinctness. It is not the pre-registered G2 count.) Every cross-product cell of the two domains has been tried. The plan for the shortfall is recorded in its own entry before anything further runs.
