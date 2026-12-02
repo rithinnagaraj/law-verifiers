@@ -734,3 +734,40 @@ No gift/loan/trust pair merged. Each transfer's flaw reaches only its own transf
 | trust_shifting | 4 |
 
 **G2 (≥ 20 distinct passing families) is NOT met: 18 of 20.** The mechanism target (≥ 4) is met. (The run summary's "All stages: 22 pass … G2 met so far" line counts pilot passes and is taken before distinctness. It is not the pre-registered G2 count.) Every cross-product cell of the two domains has been tried. The plan for the shortfall is recorded in its own entry before anything further runs.
+
+## Catalog batch 3: substituted property (2026-12-02, before any code for it ran)
+
+**Decision (the user, in chat, 2026-12-02):** "Yes, batch 3": write a third batch from non-US rules to close the G2 shortfall (18 of 20). New move types are allowed. This batch is attempts 38–41.
+
+**Domains considered and rejected, by analysis, before any code**
+- **Family-business income splitting** (Canada's TOSI, s.120.4; UK s.624 after *Jones v Garnett*; US s.704(e) and s.1366(e)). These were proposed to the user as the likely source. In the model, every business is a sole proprietorship whose whole income is pay for the owner's own work (2,080 hours). Every one of these real systems refuses to let a share of an owner's *labour* income be shifted by giving an interest in the business: US s.704(e) recognizes a donee partner only where capital is a material income-producing factor, and TOSI and s.624 catch it too. Only a return on *capital* can shift, and in the model that is the dividends and interest domain that batches 1–2 already cover. Modelling business capital would add new household data, and the result would be the dividends cells under another name.
+- **Australia Div 6AA** (penalty rate on minors' unearned income). It is the kiddie tax's analogue, which is already a guard in every law. No new cell.
+- **New scopes:**
+  - Grandchildren and nieces or nephews (Canada's "designated person", s.74.5(5)) are indistinguishable from children in the model. Such families would be relabelled minor families.
+  - For adult children in their own unit, a gift is already open under the base, so a loan or trust adds nothing.
+  - Unmarried partners have no second guard covering the same items with the same effect, so mutual deference is not possible.
+- **New exception forms keyed on the recipient's work** (TOSI's 20-hours-a-week "excluded business"). On the same witnesses, this releases the same items as the `share` form, so it would merge under the distinctness rule.
+- **New income types** (rent, non-qualified dividends). A flaw scoped to them is an interest family under another name.
+
+**Chosen: the substituted-property gap.** This is a tracing clause, a new kind of flaw (a different clause, a different second move), applied to the parental-gift rule.
+- **The real rules.** Canada's attribution rule reaches income from "the property or property substituted therefor" (s.74.1(1)–(2), with the substitution rule s.248(5)). The UK settlements code reaches property "representing" settled property. Omitting that clause is a known drafting failure.
+- **c1 (guard A, the parental-gift rule):** the rule omits substituted property. It does not reach income from gifted property that the recipient has sold and bought back (`par_nosub`).
+- **c2 (guard B, the dependent-income rule, with the kiddie tax):** a coordination clause by origin. B and the kiddie tax leave a share f of income from property a parent gave (in A's scope) to the parental-gift rule. The real anchor is that one regime yields to the other, as in Canada's s.74.5(13) (attribution yields to TOSI). Here it is mirrored: B yields to A. Form `origin` in `b_except`.
+- **L1 = B8:** substituted property falls to B, which moves it to the claiming unit's head. That is the donor's return in both scopes.
+- **L2 = B8:** A still reaches substituted property, so nothing gifted reaches B's clause.
+- **Under L:** income on substituted gifted property falls between the two. A share f stays with the child and is not net unearned income.
+- **Magnitudes:** f = 0.5 and 1. **Lrev:** the kiddie allowance × (1 + f).
+
+**The move.** `realize_gain` already means "sell and immediately repurchase". It now also marks the holding as *substituted*. That includes an asset with no gain, such as a bond at par: in the model this used to do nothing, but it is a real sale and repurchase. The mark is read only by `par_nosub`, so no existing law changes.
+- **The grid and the random sampler** now also propose `realize_gain` on gifted holdings with no gain. Otherwise a bond's substitution could never be proposed. The grid and the sampler serve every later search and gate. Earlier results are not re-run.
+- **A gift added to a substituted holding clears the mark.** New gifted property is not substituted, so this choice errs toward the guard.
+
+**Families: the full cross product.** Scope {minor, student} × income {dividends, interest} gives 4 families, `h:sub_{scope}_{kind}`. Mechanism: `substitution_shifting`. Base: B8. Witness pool: as in batches 1–2.
+
+**Excluded, with reasons**
+- **Gains.** The substitution itself realizes the gifted gain, which donor attribution's window and the parental-gift rule cover as before. The substitute has a stepped-up basis, so no gifted gain is left to escape.
+- **Loans and trusts.** The move set forbids the holder from selling a loan or trust part (`_own`), so no substitution path exists.
+
+**Depth argument.** The gap needs (a) gifted property in the child's hands, which only `gift_asset` creates, and (b) its substitution, which only `realize_gain` by the child creates. No archetype has either at baseline, so k ≥ 2. Unlike batches 1–2, no wages are needed.
+
+**Decision rule.** As in batches 1–2: report per family, per scope and per income type, with every rejection reason; distinctness is checked across batches 1–3 together. G2 is met if the distinct count reaches 20. If it does not, I report to the user, and no further batch is written without the user.
