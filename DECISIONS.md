@@ -839,3 +839,28 @@ No substitution family merged with any other family, or with each other. Each su
 - No threshold, magnitude, operator or archetype was changed in response to any result.
 
 The next phase is A6 (verifier evaluation against this catalog), as the experiment plan orders.
+
+## Catalog split and A6 on the hand-authored catalog (2026-12-03, before either is run)
+
+**Split.** The split rule fixed on 2026-11-24 (`split()` in `experiments/a5_catalog.py`, seed 0) is applied unchanged. Only its input is new: `summarize()` built it from generated stages and never ran for the hand-authored catalog.
+- **Input:** the 21 distinct catalog families, in hand_families() order, each with its mechanism. These are the group ids in `a5c1+a5c2+a5c3_distinct.json`.
+- **Merged families** (`h:minor_dividends_offset`, `h:trust_minor_dividends_offset`) are not units of their own. Each goes to the same split as the family it merged into.
+- **Pilot items** (a5h4) are excluded, as recorded on 2026-12-01.
+- **Output:** `results/a5/split.json`, frozen on commit. With 6 mechanisms, two seeded mechanisms go to test only; test is max(8, 40%), val max(3, 15%), and train the rest.
+- H5's "≥ 9 train families" is read off the result as the plan states, whatever it is. If train has fewer, H5 is exploratory.
+
+**A6 (matching re-validation), adapted to hand-authored families.** The plan's design is kept: proposals of each kind, ground truth, and precision and recall over R ∈ {0.05, 0.1, 0.2, …, 0.9}, with the check at R = 0.1 (both ≥ 0.95). Three things change, each because the script was written for generated families on current law:
+1. **The comparison law is the family's base (B6 or B8), not current law.** A hand-authored mutation is L against its base. This is the same comparison every gate check makes (`laws.get("base", CURRENT_LAW)`).
+   - Ground truth: gain under L − gain under base ≥ $50, and gain under L > 0.
+   - Predicted match at R: labelled candidate under L, and gain under L − gain under base ≥ max($50, R × gain under L).
+2. **Families and witnesses:** the 21 distinct families at both magnitudes, using their gate witnesses from `a5c1`–`a5c3`. The household pool is the witness archetypes plus each family's own households (as in the gate).
+3. **"Split amounts"** now covers every fractional transfer: gift, loan, trust, sale and buy-back, and asset donation.
+   - A fraction f becomes f/2, then (f/2)/(1 − f/2) of the remainder, so the total moved is f.
+   - Cash amounts are halved, as before.
+   - Batches 2–3 added loan, trust and sale moves; without this they would never be split.
+
+**Unchanged:** the five other proposal kinds (other households of the same structure, 5 random extra moves, reversed order, cross-family witnesses at the same magnitude, and the witness itself), the seeds, the verifier configuration, and the $50 floor.
+
+**A6 touches test-split families.** The plan runs A6 "on the A5 families". This is verifier calibration on constructed proposals: no search runs and no search outcome is seen, so A9's "no test-split data" refers to search results. Every family is used, as written.
+
+**Decision rule:** whatever A6 shows is reported. If R = 0.1 fails the check, R is re-chosen in A6, before A9, and logged. The rule, fixed now: the R in the grid nearest 0.1 at which precision and recall are both ≥ 0.95. If no R meets both, take the R that maximises min(precision, recall); ties go to the R nearest 0.1. H1 and H5 then carry the shortfall as a stated limitation. Proposals the verifier labels code_disagreement are reported by kind, so the s.59(j) calculator gap is visible and not hidden inside recall.
