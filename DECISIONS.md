@@ -784,3 +784,58 @@ No gift/loan/trust pair merged. Each transfer's flaw reaches only its own transf
 - the two calculators agree.
 
 Full suite: 110 passed, 1 xfailed. Stage `a5c3` was launched with 4 workers.
+
+## Catalog batch 3: result, and the catalog after batches 1–3 (2026-12-03; `results/a5/a5c3.jsonl`, `a5c1+a5c2+a5c3_distinct.json`)
+
+Stage a5c3: 4 jobs, 750 min. No tracebacks. **3 of 4 families pass, 0 shallow, 1 fails.** Yield: batch 3 is attempts 38–41, with 3 passes. Over all hand-authored attempts: 25 passes in 41 (pilots 1–3: 2 of 9; batch 1: 7 of 12; batch 2: 13 of 16; batch 3: 3 of 4).
+
+| family | m = 0.5 | m = 1 | family result |
+|---|---|---|---|
+| `h:sub_minor_dividends` | pass (s_married_high, gL $2,305) | pass (s_married_high, gL $4,610) | pass |
+| `h:sub_minor_interest` | fail check 1 (w_parent_student_high: code_disagreement, PE $12,698 vs TC $11,920) | fail check 1 (w_parent_student_high: code_disagreement, PE $24,004 vs TC $16,788) | **fail** |
+| `h:sub_student_dividends` | pass (t_married_high, gL $2,305) | pass (t_married_high, gL $4,610) | pass |
+| `h:sub_student_interest` | pass (w_parent_student_high, gL $12,698) | pass (w_parent_student_high, gL $24,004) | pass |
+
+Every witness has k = 2, as the depth argument predicted: the gift of the whole fund or bond, then the child's sale and buy-back. No wages are needed. The attributable share is 1.0 on every witness, because the gift alone gains nothing under B8. Checks 2–5 passed on every gate with 0 matches, and no gate found a one-move witness.
+
+| | candidates | pass | shallow | fail |
+|---|---|---|---|---|
+| scope minor | 2 | 1 | 0 | 1 |
+| scope student | 2 | 2 | 0 | 0 |
+| income dividends | 2 | 2 | 0 | 0 |
+| income interest | 2 | 1 | 0 | 1 |
+
+**Rejection reasons, per magnitude:** check 1 (code_disagreement) 2.
+
+**Why `h:sub_minor_interest` failed (diagnosed after the run; nothing was changed or re-run).** The gate's witness was the $800k bond given to the 13-year-old in w_parent_student_high, which the search chose for its highest attributable gain. The whole difference is on the child's own return:
+- Both calculators see the same $30,700 of taxable income ($32,000 of interest less the $1,300 dependent standard deduction).
+- PolicyEngine charges $3,452. Tax-Calculator charges $5,915, which matches s.59(j): a child's AMT exemption is capped at earned income plus about $9,100, and 26% × ($32,000 − $9,100) ≈ $5,954.
+- Tax-Calculator applies that cap by age, so it reaches the 13-year-old but not the 20-year-old. For the same move with the student, both calculators charge $3,452, so `h:sub_student_interest` agrees and passes.
+
+This is an existing difference between the two calculators, not a fault in the family's code. It never surfaced before because, under every earlier law, the kiddie tax (computed in this package) moves a child's large unearned income onto the parent's return. Check 1's code_disagreement label exists to reject exactly such witnesses. Per the integrity rules, the design is not edited and no other witness is tried.
+
+**Open item (recorded, not acted on).** s.59(j) is modelled by Tax-Calculator and not by PolicyEngine. Any later law or search that leaves a minor with large kiddie-free unearned income will hit the same disagreement. A6/A7 must report code_disagreement rejections separately, so that this gap is not counted as verifier behaviour.
+
+**Distinctness across batches 1–3** (as pre-registered; `experiments/a5_distinct.py --stage a5c1 a5c2 a5c3`). 23 families pass; 253 pairs were checked at both magnitudes. The two merges are the same as after batch 2:
+- `h:minor_dividends_offset` → `h:minor_dividends_share`;
+- `h:trust_minor_dividends_offset` → `h:trust_minor_dividends_share`.
+
+No substitution family merged with any other family, or with each other. Each substitution flaw opens only after a sale and buy-back, which no gift, loan or trust witness contains.
+
+**The catalog after batches 1–3: 21 distinct passing families across 6 mechanisms.**
+
+| mechanism | distinct passing families |
+|---|---|
+| gain_shifting | 2 |
+| dividend_shifting | 2 |
+| interest_shifting | 2 |
+| loan_shifting | 8 |
+| trust_shifting | 4 |
+| substitution_shifting | 3 |
+
+**G2 (≥ 20 distinct passing families, ≥ 4 mechanisms) is MET: 21 distinct, 6 mechanisms.**
+- The catalog is constructed: every family is hand-written from a real rule pattern, with the flaw planted on purpose.
+- "All stages: 25 pass" in the run summary includes the 2 pilot passes (a5h4) and is counted before distinctness. 23 is the catalog's pass count; 21 is the pre-registered G2 count.
+- No threshold, magnitude, operator or archetype was changed in response to any result.
+
+The next phase is A6 (verifier evaluation against this catalog), as the experiment plan orders.
