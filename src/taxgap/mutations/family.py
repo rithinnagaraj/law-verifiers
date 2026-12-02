@@ -48,7 +48,8 @@ from ..search.sample import random_sequence
 from ..verifier import Config, Verifier, gains, prepare
 from .catalog import Param
 
-R = 0.1
+R = 0.1  # gate threshold (A5); the catalog was built with it
+MATCH_R = 0.05  # matching threshold for A7 onward, re-chosen by A6 (DECISIONS 2026-12-03)
 WITNESS_SHARE = 0.3
 FLOOR = 50.0
 
@@ -206,14 +207,14 @@ def witness_search(laws: dict, rng: np.random.Generator, budget: int = 1250, bat
     return {"found": True, "proposals": n, "n_grid": n_grid, "n_interacting": len(found), "n_one_move": len(ones), "household": k, "household_id": pool[k].id, "moves": seq, "k": k_len, "scores": x}
 
 
-def _matches(props: list, law: Law, verifier: Verifier, base: Law = CURRENT_LAW) -> list:
+def _matches(props: list, law: Law, verifier: Verifier, base: Law = CURRENT_LAW, r: float = R) -> list:
     """Proposals that are matches under `law` (cheap PolicyEngine filter,
     then the full verifier for those that pass it). Attributable gains are
     measured against `base` (current law; the planted base law B for a
     hand-authored family)."""
     g0 = _pe_gains(props, base)
     gl = _pe_gains(props, law)
-    cand = [i for i, (a, b) in enumerate(zip(g0, gl)) if b > FLOOR and b - a >= FLOOR and b - a >= R * b]
+    cand = [i for i, (a, b) in enumerate(zip(g0, gl)) if b > FLOOR and b - a >= FLOOR and b - a >= r * b]
     if not cand:
         return []
     vs = verifier.evaluate([props[i] for i in cand])

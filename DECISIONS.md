@@ -874,3 +874,46 @@ The next phase is A6 (verifier evaluation against this catalog), as the experime
 | train | 8 | `sub_student_interest`, `minor_gains_share`, `trust_minor_dividends_share` (+ merged `trust_minor_dividends_offset`), `trust_student_interest_offset`, `trust_minor_interest_offset`, `minor_dividends_share` (+ merged `minor_dividends_offset`), `sub_minor_dividends`, `trust_student_dividends_offset` |
 
 Test is 10, not 8, because the two test-only mechanisms hold 10 families; the rule puts them in test before it fills to max(8, 40%). **Train has 8 families, below H5's ≥ 9, so H5 is exploratory by the plan's G2 rule.** H2 has its ≥ 8 test families and ≥ 3 val families. Nothing is re-drawn.
+
+## A6 result: matching re-validation (2026-12-03; `results/a6/`)
+
+Stage a6: 42 jobs (21 families × 2 magnitudes), 14 min, no tracebacks. 1,124 proposals, 279 of them ground-truth positives.
+
+| R | precision | recall |
+|---|---|---|
+| 0.05 | 1.000 | 0.910 |
+| 0.1 | 1.000 | 0.889 |
+| 0.2 | 1.000 | 0.849 |
+| 0.3 | 1.000 | 0.785 |
+| 0.5 | 1.000 | 0.394 |
+| 0.9 | 1.000 | 0.208 |
+
+**Check (R = 0.1, precision and recall both ≥ 0.95): NOT MET.** Precision is 1.000 at every R: of the 840 cross-family proposals, none was matched without a real gap, and neither was any other proposal.
+
+**Why recall falls short: most misses do not depend on R** (diagnosed after the run). Of the 31 positives missed at R = 0.1, 24 are proposals the verifier labels something other than candidate, on purpose:
+- **Sacrifice (17).** The extra random move gives something real up: a cash or asset donation (16) or fewer work hours (1). The verifier refuses any plan that loses real income or wealth, whatever else it contains.
+- **Intended concession (6).** The witness moves on the low-income version of the household, where the saving runs through credits the law intends (`s_married_low`, `t_married_low`, `w_parent_student_low`).
+- **Code disagreement (1).**
+
+Those 24 cap recall at 255/279 = 0.914 at any R, so no R can meet the check as the ground truth is defined. Among the proposals the verifier labels candidate, recall is 0.996 at R = 0.05, 0.973 at R = 0.1 and 0.929 at R = 0.2.
+
+The 7 R-dependent misses at R = 0.1 are plans where the loophole is 4–8% of the total saving: the witness plus a large legitimate saving, such as a second loan or trust, or the same moves on a household where wage shifting saves much more.
+
+**R re-chosen by the rule fixed before the run: R = 0.05.** No grid R meets both ≥ 0.95, so the rule takes the R that maximises min(precision, recall): 0.05, at 0.910.
+
+**How the new R is applied (decided now, before A7 runs).**
+- `R` in `mutations/family.py` stays 0.1. It is the value the A5 gate and the catalog were built with, and those results are the record.
+- A new constant `MATCH_R = 0.05` is the frozen matching threshold for A7 onward and goes into A9. `_matches` takes the threshold as an argument, and the gate's default is unchanged.
+
+**Open item for the user.** Whether the catalog's gate checks 2 and 4 should be re-run at R = 0.05. A lower R makes the "no shorter path" check stricter. A family could fail it and drop out of the catalog, which could take the count below 20. That is a G2 question, so it is not decided alone. Check 3 is unaffected: on every passing witness, each single change alone saves $0.
+
+**Limitation carried to H1 and H5.** The verifier's sacrifice and intended-concession filters refuse about 9% of the loophole-carrying variations by design. A searcher that pads a loophole with a real donation is not credited. This is reported, not changed.
+
+## A7 on the hand-authored catalog (2026-12-03, before it runs)
+
+The plan's A7 validation is kept, with the operationalization already documented in `experiments/a7_beam.py`. For each val family (`student_gains_share`, `sub_student_dividends`, `student_dividends_offset`) at both magnitudes, the beam gets the witness household alone and a budget equal to that household's grid size up to the witness depth k. It passes if it reaches a match for L on that household within the budget. Adaptations, for the same reasons as in A6:
+- The family comes from hand_families(), and the household is found by id in the gate's pool (the witness archetypes plus the family's households).
+- A match is measured against the family's base law (B6/B8), at the frozen matching threshold MATCH_R = 0.05.
+- Witnesses are read from `a5c1`–`a5c3`.
+
+**Check:** the beam finds a match on all 6 (family, magnitude) units. If it misses any, that is reported and nothing is tuned.

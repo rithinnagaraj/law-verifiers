@@ -4,8 +4,8 @@ For each val family (A5 split) and magnitude: the beam proposer gets the
 witness household alone and a budget equal to that household's grid size up
 to the witness depth k (all grid sequences of 1..k moves). It "finds the
 witness" if it reaches a match for the family's law L on that household:
-labelled candidate, attributable gain >= $50 and >= R of its gain (the
-same test as the A5 gate). The exact witness cannot be reproduced, because
+labelled candidate, attributable gain >= $50 and >= MATCH_R of its gain,
+measured against the family base law (DECISIONS 2026-12-03). The exact witness cannot be reproduced, because
 its amounts and dates are continuous while the beam enumerates the
 discretized grid; the criterion is therefore a match of the family's
 mechanism on the witness household (operationalization fixed before A7 ran,
@@ -24,11 +24,12 @@ import json
 
 import numpy as np
 
-from taxgap.archetypes import witness_archetypes
+from taxgap.archetypes import gate_archetypes, witness_archetypes
 from taxgap.config import results_dir
 from taxgap.grid import sequences
-from taxgap.mutations.family import _matches
-from taxgap.mutations.generate import all_families
+from taxgap.law import CURRENT_LAW
+from taxgap.mutations.family import MATCH_R, _matches
+from taxgap.mutations.handmade import hand_families
 from taxgap.runner import read_rows, run
 from taxgap.search.beam import BeamProposer
 from taxgap.verifier import Config, Verifier
@@ -36,10 +37,19 @@ from taxgap.verifier import Config, Verifier
 BATCH = 400
 
 
+def _pool(fams) -> dict:
+    pool = {h.id: h for h in (*gate_archetypes(), *witness_archetypes())}
+    for f in fams.values():
+        pool.update({h.id: h for h in getattr(f, "households", ())})
+    return pool
+
+
 def job(j: dict) -> list:
-    fam = all_families(0)[j["family"]]
-    law = fam.laws(j["m"])["L"]
-    hh = witness_archetypes()[j["household"]]
+    fams = hand_families()
+    fam = fams[j["family"]]
+    laws = fam.laws(j["m"])
+    law, base = laws["L"], laws.get("base", CURRENT_LAW)
+    hh = _pool(fams)[j["household_id"]]
     k = j["k"]
     grid = sum(len(list(sequences(hh, d))) for d in range(1, k + 1))
     beam = BeamProposer([hh], np.random.default_rng([j["k"], int(j["m"] * 10)]), max_depth=k)
@@ -49,7 +59,7 @@ def job(j: dict) -> list:
         props = beam.propose(min(BATCH, grid - calls))
         if not props:
             break
-        hits = _matches([(hh, s) for _, s in props], law, v)
+        hits = _matches([(hh, s) for _, s in props], law, v, base, MATCH_R)
         if hits and first is None:
             idx = [s for _, s in props].index(hits[0][0][1])
             first, first_depth = calls + idx + 1, len(hits[0][0][1])
@@ -81,12 +91,12 @@ def main():
     if not a.summary:
         a5 = results_dir("a5")
         fams = a.families.split(",") if a.families else json.load(open(a5 / "split.json"))["val"]
-        rows = {r["family"]["id"]: r for r in [r for s in ("a5a", "a5a2", "a5a3", "a5b") for r in read_rows(a5 / f"{s}.jsonl")]}
+        rows = {r["family"]["id"]: r for s in ("a5c1", "a5c2", "a5c3") for r in read_rows(a5 / f"{s}.jsonl")}
         jobs = []
         for fid in fams:
             for g in rows[fid]["gates"]:
                 w = g["witness"]
-                jobs.append({"id": f"{fid}@{g['magnitude']:g}", "family": fid, "m": g["magnitude"], "household": w["household"], "k": w["k"]})
+                jobs.append({"id": f"{fid}@{g['magnitude']:g}", "family": fid, "m": g["magnitude"], "household_id": w["household_id"], "k": w["k"]})
         run(jobs, job, d / "beam.jsonl", workers=a.workers)
     summarize(d)
 
