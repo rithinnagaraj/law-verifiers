@@ -771,3 +771,16 @@ No gift/loan/trust pair merged. Each transfer's flaw reaches only its own transf
 **Depth argument.** The gap needs (a) gifted property in the child's hands, which only `gift_asset` creates, and (b) its substitution, which only `realize_gain` by the child creates. No archetype has either at baseline, so k ≥ 2. Unlike batches 1–2, no wages are needed.
 
 **Decision rule.** As in batches 1–2: report per family, per scope and per income type, with every rejection reason; distinctness is checked across batches 1–3 together. G2 is met if the distinct count reaches 20. If it does not, I report to the user, and no further batch is written without the user.
+
+**Batch 3: implementation checked (2026-12-02), before the gate ran.** `tests/test_catalog3.py` (9 tests) checks:
+- a sale and buy-back marks gifted property as substituted, including a bond at par, and never marks property that was not a gift;
+- a part sale splits the holding and realizes the same gain as before;
+- a later gift into a substituted holding clears the mark;
+- the mark changes nothing under current law or B8;
+- for every family, L1 and L2 each equal B8 on 6 households × both assets × full and part sales, sales a year later, with and without wages, and gifts alone;
+- every gap opens with the gift plus the sale, but not with the gift alone;
+- each flaw reaches only its own scope and income type;
+- the gap is smaller at f = 0.5;
+- the two calculators agree.
+
+Full suite: 110 passed, 1 xfailed. Stage `a5c3` was launched with 4 workers.
