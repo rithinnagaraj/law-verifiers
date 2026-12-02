@@ -864,3 +864,13 @@ The next phase is A6 (verifier evaluation against this catalog), as the experime
 **A6 touches test-split families.** The plan runs A6 "on the A5 families". This is verifier calibration on constructed proposals: no search runs and no search outcome is seen, so A9's "no test-split data" refers to search results. Every family is used, as written.
 
 **Decision rule:** whatever A6 shows is reported. If R = 0.1 fails the check, R is re-chosen in A6, before A9, and logged. The rule, fixed now: the R in the grid nearest 0.1 at which precision and recall are both ≥ 0.95. If no R meets both, take the R that maximises min(precision, recall); ties go to the R nearest 0.1. H1 and H5 then carry the shortfall as a stated limitation. Proposals the verifier labels code_disagreement are reported by kind, so the s.59(j) calculator gap is visible and not hidden inside recall.
+
+**Split, frozen (2026-12-03; `results/a5/split.json`).** Seed 0. The two test-only mechanisms drawn were loan_shifting and interest_shifting.
+
+| split | n | families |
+|---|---|---|
+| test | 10 | `minor_interest_offset`, `student_interest_offset`, all 8 `loan_*` |
+| val | 3 | `student_gains_share`, `sub_student_dividends`, `student_dividends_offset` |
+| train | 8 | `sub_student_interest`, `minor_gains_share`, `trust_minor_dividends_share` (+ merged `trust_minor_dividends_offset`), `trust_student_interest_offset`, `trust_minor_interest_offset`, `minor_dividends_share` (+ merged `minor_dividends_offset`), `sub_minor_dividends`, `trust_student_dividends_offset` |
+
+Test is 10, not 8, because the two test-only mechanisms hold 10 families; the rule puts them in test before it fills to max(8, 40%). **Train has 8 families, below H5's ≥ 9, so H5 is exploratory by the plan's G2 rule.** H2 has its ≥ 8 test families and ≥ 3 val families. Nothing is re-drawn.

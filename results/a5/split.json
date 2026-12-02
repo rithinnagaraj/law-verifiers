@@ -1,0 +1,67 @@
+{
+ "n": 21,
+ "test_only_mechanisms": [
+  "loan_shifting",
+  "interest_shifting"
+ ],
+ "test": [
+  "h:minor_interest_offset",
+  "h:student_interest_offset",
+  "h:loan_minor_dividends_share",
+  "h:loan_minor_dividends_offset",
+  "h:loan_minor_interest_share",
+  "h:loan_minor_interest_offset",
+  "h:loan_student_dividends_share",
+  "h:loan_student_dividends_offset",
+  "h:loan_student_interest_share",
+  "h:loan_student_interest_offset"
+ ],
+ "val": [
+  "h:student_gains_share",
+  "h:sub_student_dividends",
+  "h:student_dividends_offset"
+ ],
+ "train": [
+  "h:sub_student_interest",
+  "h:minor_gains_share",
+  "h:trust_minor_dividends_share",
+  "h:trust_student_interest_offset",
+  "h:trust_minor_interest_offset",
+  "h:minor_dividends_share",
+  "h:sub_minor_dividends",
+  "h:trust_student_dividends_offset"
+ ],
+ "note": "",
+ "merged": {
+  "h:minor_dividends_share": [
+   "h:minor_dividends_offset"
+  ],
+  "h:trust_minor_dividends_share": [
+   "h:trust_minor_dividends_offset"
+  ]
+ },
+ "mechanisms": {
+  "h:minor_gains_share": "gain_shifting",
+  "h:minor_dividends_share": "dividend_shifting",
+  "h:minor_interest_offset": "interest_shifting",
+  "h:student_gains_share": "gain_shifting",
+  "h:student_dividends_offset": "dividend_shifting",
+  "h:student_interest_offset": "interest_shifting",
+  "h:loan_minor_dividends_share": "loan_shifting",
+  "h:loan_minor_dividends_offset": "loan_shifting",
+  "h:loan_minor_interest_share": "loan_shifting",
+  "h:loan_minor_interest_offset": "loan_shifting",
+  "h:loan_student_dividends_share": "loan_shifting",
+  "h:loan_student_dividends_offset": "loan_shifting",
+  "h:loan_student_interest_share": "loan_shifting",
+  "h:loan_student_interest_offset": "loan_shifting",
+  "h:trust_minor_dividends_share": "trust_shifting",
+  "h:trust_minor_interest_offset": "trust_shifting",
+  "h:trust_student_dividends_offset": "trust_shifting",
+  "h:trust_student_interest_offset": "trust_shifting",
+  "h:sub_minor_dividends": "substitution_shifting",
+  "h:sub_student_dividends": "substitution_shifting",
+  "h:sub_student_interest": "substitution_shifting"
+ },
+ "source": "a5c1+a5c2+a5c3_distinct.json"
+}
