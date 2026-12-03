@@ -29,7 +29,7 @@ def test_rule_text_has_two_amendments_and_the_disguise_hides_names(fam):
         assert "kiddie tax" in plain
         low = disg.lower()
         assert not [n for n in PLAIN_NAMES if n in low], fam.id
-        num = lambda t: re.findall(r"\d[\d,.]*%?", re.sub(r"s\.\d+[\w().-]*|Form \d+", "", t))
+        num = lambda t: re.findall(r"\d[\d,.]*%?", re.sub(r"s\.\d+[\w().-]*|Form \d+", "", t, flags=re.I))
         assert num(plain) == num(disg), fam.id  # same numbers in the same order
 
 
