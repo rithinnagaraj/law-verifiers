@@ -931,3 +931,31 @@ Stage a7: 6 jobs, 18 min, no tracebacks. **Check met: the beam finds a match on 
 Every first match is at depth 2, the witness depth. The substitution family is found late because the sale and buy-back comes late in grid order. That is a property of the enumeration order, not of the family.
 
 **A1–A7 are complete.** One open item remains: whether to re-gate the catalog at R = 0.05 (see the A6 result). A8 needs the LLM API keys.
+
+## Catalog re-check at R = 0.05 (2026-12-03, before it runs)
+
+**Decision (the user, in chat, 2026-12-03):** "Yes, re-check". The catalog is re-gated at the matching threshold A6 chose (R = 0.05), so that one R holds throughout.
+
+**What is re-run.**
+- **Families:** all 23 passing catalog families (batches 1–3, including the 2 merged ones), at both magnitudes.
+- **Checks:** all five, on each family's stored gate witness.
+- **What changes:** R becomes 0.05 in check 3 (each change alone < R of the gain), and in the match test of check 2 (grid), check 4 (500 random draws) and check 5 (reversed law). Check 1 has no R and is re-run unchanged.
+- **Unchanged:** the witness share (0.3), the $50 floor, the archetypes, the grid cap and every other setting.
+
+**The witnesses are kept.**
+- Lowering R only makes the witness search's "interacting" test stricter (each change alone < R of the gain), so any sequence that interacts at 0.05 also interacted at 0.1.
+- The stored witness was the shortest interacting sequence at 0.1, so none shorter can exist at 0.05.
+- On every stored witness each change alone saves $0, so the witness still interacts at 0.05.
+- The witness search, which is the costly part of the gate, is therefore not re-run.
+
+**Random draws.** Each job uses the gate's own per-family seed. Because the witness search is skipped, check 4's 500 draws (and any grid sampling over 30,000 sequences) come from a different stream than the original gate's. This is stated, not corrected.
+
+**Rules.**
+1. A family stays in the catalog only if it passes all five checks at both magnitudes. Failures are removed and reported with their reasons and examples.
+2. Distinctness is re-run among the survivors at R = 0.05, the one R now in force. The count at R = 0.1 is reported alongside it.
+3. G2 is recounted from rule 2's distinct count. If it is below 20, G2 is NOT met. I report to the user, and no new batch is written without them.
+4. The split is not re-drawn.
+   - A removed family leaves its split.
+   - If it was a merge target, any surviving family merged into it takes its place in the same split.
+   - If a merged pair separates at R = 0.05, the newly distinct family joins its former target's split.
+   - The test ≥ 8, val ≥ 3 and train ≥ 9 conditions are then read off as the plan states.

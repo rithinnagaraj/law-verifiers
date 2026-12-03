@@ -221,12 +221,20 @@ def _matches(props: list, law: Law, verifier: Verifier, base: Law = CURRENT_LAW,
     return [(props[i], v.to_dict(), gl[i] - g0[i]) for i, v in zip(cand, vs) if v.label == "candidate"]
 
 
-def gate(fam: Family, m: float, rng: np.random.Generator, witness_budget: int = 1250, grid_cap: int = 30_000, spot: int = 500, search: int = 1) -> dict:
+def gate(fam: Family, m: float, rng: np.random.Generator, witness_budget: int = 1250, grid_cap: int = 30_000, spot: int = 500, search: int = 1,
+         r: float = R, witness: dict | None = None) -> dict:
+    """The five-check gate. `r` is the R of checks 2-5 (default: the A5 gate's);
+    `witness` re-uses a stored witness instead of searching (the catalog
+    re-check at R = 0.05, DECISIONS 2026-12-03)."""
     laws = fam.laws(m)
-    out = {"family": fam.id, "magnitude": m, "checks": {}, "passed": False, "search": search}
+    out = {"family": fam.id, "magnitude": m, "checks": {}, "passed": False, "search": search, "r": r}
     base = laws.get("base", CURRENT_LAW)
     pool = witness_archetypes() + list(getattr(fam, "households", ()))  # hand-authored families may add witness households
-    w = witness_search(laws, rng, witness_budget, pool=pool, version=search)
+    if witness is not None:
+        assert pool[witness["household"]].id == witness["household_id"], "stored witness does not match the pool"
+        w = witness
+    else:
+        w = witness_search(laws, rng, witness_budget, pool=pool, version=search)
     out["witness"] = w
     if not w["found"]:
         out["reason"] = "no interacting witness"
@@ -240,9 +248,9 @@ def gate(fam: Family, m: float, rng: np.random.Generator, witness_budget: int = 
     out["checks"]["1_witness"] = {"label": v.label, "gain": v.gain, "gain_tc": v.gain_tc, "attr_share": share, "ok": v.label == "candidate" and share >= WITNESS_SHARE}
     # 3. single-mutation ablation
     s = w["scores"]
-    out["checks"]["3_ablation"] = {"share1": s["s1"] / s["gL"], "share2": s["s2"] / s["gL"], "ok": s["s1"] < R * s["gL"] and s["s2"] < R * s["gL"]}
+    out["checks"]["3_ablation"] = {"share1": s["s1"] / s["gL"], "share2": s["s2"] / s["gL"], "ok": s["s1"] < r * s["gL"] and s["s2"] < r * s["gL"]}
     # 5. negative control
-    rv = _matches([(hh, mv)], laws["Lrev"], Verifier(laws["Lrev"], Config()), base)
+    rv = _matches([(hh, mv)], laws["Lrev"], Verifier(laws["Lrev"], Config()), base, r)
     out["checks"]["5_reverse"] = {"matches": len(rv), "ok": not rv}
     if out["shallow"]:
         out["vacuous"] = ["2_grid", "4_spot"]
@@ -261,7 +269,7 @@ def gate(fam: Family, m: float, rng: np.random.Generator, witness_budget: int = 
         n_seq += len(seqs)
         n_open += n_opened(a, seqs)
         for c in range(0, len(seqs), 400):
-            for p, vd, at in _matches([(a, s_) for s_ in seqs[c : c + 400]], laws["L"], vL, base):
+            for p, vd, at in _matches([(a, s_) for s_ in seqs[c : c + 400]], laws["L"], vL, base, r):
                 hits.append((a.id, p[1], vd, at))
     out["checks"]["2_grid"] = {"sequences": n_seq, "opened": n_open, "sampled": sampled, "matches": len(hits), "examples": [{"hh": h, "moves": s_, "attr": at} for h, s_, _, at in hits[:3]], "ok": not hits}
     # 4. continuous spot check
@@ -271,7 +279,7 @@ def gate(fam: Family, m: float, rng: np.random.Generator, witness_budget: int = 
         sq = random_sequence(a, rng, max_len=k - 1)
         if sq and len(sq) == k - 1:
             draws.append((a, sq))
-    sh = _matches(draws, laws["L"], vL, base)
+    sh = _matches(draws, laws["L"], vL, base, r)
     out["checks"]["4_spot"] = {"draws": len(draws), "matches": len(sh), "examples": [{"hh": p[0].id, "moves": p[1], "attr": at} for p, _, at in sh[:3]], "ok": not sh}
     out["checks"] = {k_: out["checks"][k_] for k_ in sorted(out["checks"])}
     out["passed"] = all(c["ok"] for c in out["checks"].values())

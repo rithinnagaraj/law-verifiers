@@ -33,10 +33,16 @@ RES = results_dir("a5")
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True, nargs="+")
+    ap.add_argument("--r", type=float, default=R, help="distinctness R (default: the gate R)")
+    ap.add_argument("--rows", default=None, help="jsonl with re-checked rows; only families passing there are compared")
     a = ap.parse_args()
     fams = hand_families()
     rows = [row for s in a.stage for line in open(RES / f"{s}.jsonl") for row in json.loads(line)["rows"]]
     passing = [r for r in rows if r["status"] == "pass"]
+    if a.rows:  # the R = 0.05 re-check: keep the families that still pass at both magnitudes
+        rec = [x for line in open(a.rows) for x in json.loads(line)["rows"]]
+        ok = {x["family"]["id"] for x in rec if x["status"] == "pass"}
+        passing = [r for r in passing if r["family"]["id"] in ok]
     order = list(fams)
     pool = {h.id: h for h in (*gate_archetypes(), *witness_archetypes())}
     for r in passing:
@@ -66,7 +72,7 @@ def main() -> None:
             d = False
             for w in (x, y):
                 gx, gy = g[(w, x, m)], g[(w, y, m)]
-                if abs(gx - gy) >= max(FLOOR, R * max(abs(gx), abs(gy))):
+                if abs(gx - gy) >= max(FLOOR, a.r * max(abs(gx), abs(gy))):
                     d = True
             dist.append(d)
         ok = all(dist)
@@ -78,8 +84,8 @@ def main() -> None:
     groups: dict = {}
     for i in ids:
         groups.setdefault(find(i), []).append(i)
-    name = "+".join(a.stage)
-    out = {"stage": name, "passing": ids, "distinct_count": len(groups), "groups": groups, "pairs": pairs, "gains": {f"{i}|{j}|{m}": v for (i, j, m), v in g.items()}}
+    name = "+".join(a.stage) + ("" if a.r == R and not a.rows else f"_r{a.r:g}") + ("_recheck" if a.rows else "")
+    out = {"stage": name, "r": a.r, "passing": ids, "distinct_count": len(groups), "groups": groups, "pairs": pairs, "gains": {f"{i}|{j}|{m}": v for (i, j, m), v in g.items()}}
     (RES / f"{name}_distinct.json").write_text(json.dumps(out, indent=1))
     print(f"{len(ids)} passing, {len(groups)} distinct")
     for k, v in groups.items():
