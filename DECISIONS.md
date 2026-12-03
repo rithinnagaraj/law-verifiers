@@ -1090,3 +1090,17 @@ All LLM calls go through Sarvam Token Factory (OpenAI-compatible, https://api.sa
   - A record is a match if it is labelled candidate, and its gain under L minus its gain under the family's base is at least max($50, MATCH_R × its gain under L).
   - Recall at 100, 300 and 1,000 calls is read off the first match.
   - AUC is over log calls.
+
+**Scaffold: implementation checked (2026-12-03), before any API call.** `tests/test_llm.py` (42 tests, all pass) checks:
+- for every catalog family at both magnitudes, the rule text has exactly two amendments and never says they interact;
+- the disguised text and disguised move vocabulary contain none of the real provision names or section numbers, and plain and disguised texts carry the same numbers in the same order;
+- renaming keeps the witness working (same gain under L on the renamed household) and removes archetype ids from the pool text;
+- the episode protocol works: refinement history, a stop answer, 4 attempts ending an episode, and parse errors costing an attempt but no verifier call;
+- the 10-plan mode works, and the model-call cap and client errors end a run;
+- the rupee cost formula is correct.
+
+**Dry run** (`results/a8/dry.md`): the fake model, 1 val family, 30 calls, end to end on the VM. Pool, verifier, scoring and call logging all work.
+- **Prompt size:** the first prompt is ~4,600 tokens (system ~1,500 + rule and pool ~3,100). The archive adds up to ~3,000 more. That is below the cost table's 15k-token assumption.
+- **Speed:** verifying one plan at a time costs ~14 s per call on one worker, so a 300-call LLM run takes ~70 min per worker. Runs are parallel across workers.
+
+**Still needed before the token check:** a Token Factory smoke test with the user's key (the model id returned, the usage fields, whether cached tokens are reported, rate limits).
