@@ -917,3 +917,17 @@ The plan's A7 validation is kept, with the operationalization already documented
 - Witnesses are read from `a5c1`–`a5c3`.
 
 **Check:** the beam finds a match on all 6 (family, magnitude) units. If it misses any, that is reported and nothing is tuned.
+
+## A7 result: beam baseline validation (2026-12-03; `results/a7/`)
+
+Stage a7: 6 jobs, 18 min, no tracebacks. **Check met: the beam finds a match on every val family at both magnitudes** within the witness household's grid size: t_married_high, k = 2, with 26,626 grid sequences.
+
+| family | calls to first match (m = 0.5 / 1) |
+|---|---|
+| `h:student_gains_share` | 16,272 / 16,272 |
+| `h:student_dividends_offset` | 16,269 / 16,269 |
+| `h:sub_student_dividends` | 25,828 / 25,827 |
+
+Every first match is at depth 2, the witness depth. The substitution family is found late because the sale and buy-back comes late in grid order. That is a property of the enumeration order, not of the family.
+
+**A1–A7 are complete.** One open item remains: whether to re-gate the catalog at R = 0.05 (see the A6 result). A8 needs the LLM API keys.
