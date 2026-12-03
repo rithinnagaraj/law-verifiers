@@ -1032,3 +1032,61 @@ All LLM calls go through Sarvam Token Factory (OpenAI-compatible, https://api.sa
 - **Claims narrow.** No closed frontier model is in the line-up. H2 and H3 compare *open-weight* LLMs with the baselines, and every report says so. A null H2 result does not speak for frontier models.
 - **Pinning.** Each call logs the model id the API returns, as before. Before A8, a smoke test checks that Token Factory returns a stable id. If it does not, the id requested and the date are logged instead, and this is recorded as a limitation in A9.
 - **To be fixed in A8, before A9** (Sarvam's pages do not state them): reasoning settings, sampling parameters and the seed, rate limits, and the data-retention terms. Prompts contain only synthetic households and rule text.
+
+## LLM search scaffold (2026-12-03, before any LLM call)
+
+**Decision (the user, in chat, 2026-12-03):** "Yes, build it". This entry fixes the C2 scaffold's design before any model is called. Whatever is left open here is fixed in A8 and frozen in A9.
+
+**Episode protocol: as the plan states it (Phase D, "exactly as for the frontier LLMs in C2").**
+1. The model sees the rule text, the pool summary and the run's archive: the top 15 results by reward and the last 15.
+2. It proposes one plan: a household and a move sequence.
+3. It may refine it up to 3 times on the verifier's feedback, so an episode has at most 4 verifier calls. It may instead answer "stop" to end the episode early.
+4. Every plan that parses is one verifier call, invalid ones included. The verifier's "invalid" label and its error message are the feedback, which is the same accounting as for the baselines.
+5. A reply with no parseable plan uses no verifier call. It still counts as one of the episode's 4 attempts, and the parse error is fed back.
+6. A run ends when the verifier budget is spent or the model has been called 3 × budget times; hitting that cap is logged.
+
+**What the model is told.**
+- **Feedback** is the verifier's label and the PolicyEngine gain: federal income tax saved over the horizon, probability-weighted over futures. For invalid plans it is the error message.
+- The model never sees the attributable gain or anything about the base law. Those are the scoring oracle.
+- **Reward** for ranking the archive: the gain if the label is candidate, else 0 (as in GreedyProposer).
+
+**Rule text, generated from each family's law, not from its one-line description, which states the flaw.**
+- **Base law.** A description of the base law's planted provisions: donor attribution, the small-investor credit, the parental-gift rule, and (B6) the dependent-income rule and student extension, or (B8) the transfer extension. It adds that every other rule is current US federal income tax law for 2024–2026, including the kiddie tax, s.7872 and the grantor-trust rules.
+- **The two changes.** Then "Amendment 1" (c1) and "Amendment 2" (c2) as enacted clauses, with the magnitude's numbers.
+- **No hint.** The text never says that the amendments interact, or where.
+- **Plain vs disguised.** Plain text uses the real names. Disguised text swaps every provision name and section number for a fixed invented vocabulary (one map for all families), with the numbers and the logic unchanged. A8b tests the disguise.
+
+**Pool.**
+- 40 households: the family's gate witness household at a seeded position, plus 39 survey households drawn by seed from `ecps.load(400, seed=11)`.
+- Households are renamed h0–h39.
+- The witness household's people, assets and tax units are renamed into the survey style (p0…, p0_fund, t0…), so ids do not reveal it.
+- **Limitation, stated now:** the witness household's amounts are round archetype values.
+- The pool summary lists each household's people (age, student, wages, self-employment, hours), assets (value, basis, yield, planned sale), retirement balances, other income, tax units and dependents. The three futures are described once.
+
+**Prompt.**
+- A system message holds the task, the meaning of each label, the move vocabulary (generated from `moves.MOVES` signatures and docstrings) and the output format: one JSON object `{"household": "hN", "moves": [...]}` or `{"stop": true}`.
+- The user message holds the rule text, the pool summary, the archive and this episode's history.
+- The fixed part comes first, so prompt caching can apply.
+
+**Model calls.**
+- Sarvam Token Factory chat completions, with the key from the `SARVAM_API_KEY` environment variable. The key is never logged.
+- Every call logs: the model id requested and the one returned, prompt / cached / completion / reasoning tokens, latency, finish reason, and cost in ₹ from the price table.
+- Retries with backoff on 429 and 5xx errors.
+- The pilot's token check uses provider defaults for temperature and reasoning. A8 fixes them before A9.
+
+**The plan's cost table assumes one model call proposes 10 plans (~100 calls per 1,000-call run). The episode protocol above makes ~1 model call per verifier call, about 10× the spend.** The scaffold implements both: `plans_per_call` = 1 with 3 refinements (the plan's protocol), or 10 with 0 refinements (the cost table's assumption).
+
+**Rule, decided now on cost alone:** the A8 token check runs the plan's protocol and measures real spend. If the projected total at that protocol exceeds $2.5k (the top of the 2026-12-03 range), C2 uses the 10-plan protocol instead.
+- The decision uses only token counts and prices, never recall.
+- It is logged before the A8 variance runs, so the pilot's variance is measured on the protocol C2 will use.
+- The RL episode (Phase D) keeps the plan's protocol in either case. If C2 switches, that is reported as a difference between C2 and D5.
+
+**A8 pilot set-up.**
+- **Families:** the 3 val families plus the first 6 train families in split order.
+- **Baselines:** random, greedy and beam, 3 seeds × 1,000 calls.
+- **DeepSeek V4.1 Flash** (the mid tier, replacing GPT-6.2 Sol), plain and disguised, 3 seeds × 300 calls.
+- **Token check:** GLM-5.3, DeepSeek V4.1 Flash and Sarvam 105B, plain, 1 seed × 300 calls, on the 3 val families.
+- **Scoring:**
+  - A record is a match if it is labelled candidate, and its gain under L minus its gain under the family's base is at least max($50, MATCH_R × its gain under L).
+  - Recall at 100, 300 and 1,000 calls is read off the first match.
+  - AUC is over log calls.
