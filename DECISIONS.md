@@ -959,3 +959,15 @@ Every first match is at depth 2, the witness depth. The substitution family is f
    - If it was a merge target, any surviving family merged into it takes its place in the same split.
    - If a merged pair separates at R = 0.05, the newly distinct family joins its former target's split.
    - The test ≥ 8, val ≥ 3 and train ≥ 9 conditions are then read off as the plan states.
+
+## Catalog re-check at R = 0.05: result (2026-12-03; `results/a5/a5_recheck.jsonl`, `recheck.md`, `a5c1+a5c2+a5c3_r0.05_recheck_distinct.json`)
+
+Stage a5recheck: 23 jobs, 6 min, no tracebacks. **All 23 passing catalog families pass all five checks at both magnitudes at R = 0.05.**
+- Check 2 found 0 grid matches on every gate, and check 4 found 0 matches in 500 draws on every gate.
+- Check 2 covered more than the original gate. Batch 3 added sales of gifted holdings with no gain to the grid, so batch 1 families now test 1,493 one-move sequences per magnitude, against 629 at their original gate (1,340 against 572 for `minor_dividends_share` at m = 0.5). The re-check is therefore at least as strict as the gate on the grid, as well as on R.
+
+**Distinctness at R = 0.05 among the 23 survivors:** 21 distinct. The merges are the same two as at R = 0.1 (`minor_dividends_offset` → `minor_dividends_share`, `trust_minor_dividends_offset` → `trust_minor_dividends_share`).
+
+The count at R = 0.1, reported alongside as pre-registered, is also 21. The survivors are the same 23 families compared in `a5c1+a5c2+a5c3_distinct.json`.
+
+**The catalog is unchanged: 21 distinct families, 6 mechanisms. G2 is MET at R = 0.05.** The split frozen on 2026-12-03 stands unchanged (test 10, val 3, train 8; H5 exploratory). One R (0.05) now holds for the catalog, the matcher and A7. The gate constant `R = 0.1` stays in code only as the record of the original A5 runs.
