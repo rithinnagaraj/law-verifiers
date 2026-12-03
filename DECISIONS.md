@@ -971,3 +971,64 @@ Stage a5recheck: 23 jobs, 6 min, no tracebacks. **All 23 passing catalog familie
 The count at R = 0.1, reported alongside as pre-registered, is also 21. The survivors are the same 23 families compared in `a5c1+a5c2+a5c3_distinct.json`.
 
 **The catalog is unchanged: 21 distinct families, 6 mechanisms. G2 is MET at R = 0.05.** The split frozen on 2026-12-03 stands unchanged (test 10, val 3, train 8; H5 exploratory). One R (0.05) now holds for the catalog, the matcher and A7. The gate constant `R = 0.1` stays in code only as the record of the original A5 runs.
+
+## Model line-up: Sarvam Token Factory (2026-12-03, before any LLM run)
+
+**Decision (the user, in chat, 2026-12-03):**
+- "I don't think we can afford Carbon and Sol. Can you look into Sarvam Token Factory? We only have access to those models."
+- Then: "Use the GLM-5.3 line-up".
+
+All LLM calls go through Sarvam Token Factory (OpenAI-compatible, https://api.sarvam.ai/v2, models served from India). This replaces the line-up in the experiment plan's "Models" row.
+
+| role | was | now | Token Factory id | maker |
+|---|---|---|---|---|
+| C2 search, top tier | Gemini 4 Carbon | **GLM-5.3** | `glm5.3` | Z.ai |
+| C2 search, mid tier | GPT-6.2 Sol | **DeepSeek V4.1 Flash 1017** (Standard endpoint) | `deepseekv4.1-flash-1017` | DeepSeek |
+| C2 search, low-cost tier | DeepSeek V4.1 Flash | **Sarvam 105B** | `sarvam-105b` | Sarvam |
+| open judge, not a C2 model | GLM-5.3 | **Gemma 4 31B** | `gemma4` | Google |
+
+**Why these four.**
+- The plan needs three C2 models from three makers, spanning a range, plus a fourth maker for the judge panel, so that no maker judges its own model's output.
+- These are the three most expensive serverless models from distinct makers, plus a fourth maker for the judge.
+- GLM-5.3 Flash is the same maker as GLM-5.3.
+- Kimi K3.1 Pro and DeepSeek V4 Pro need per-organisation provisioned access, which the account does not have.
+- Qwen 3.8 27B is the unused alternative. It is kept as the named replacement if a chosen model is withdrawn.
+
+**Tiers are by price.** Ordered by price: GLM-5.3 > DeepSeek V4.1 Flash > Sarvam 105B. This order, fixed now, is the one H2's secondary "recall against capability tier" analysis uses. It is not a claim about benchmark ability.
+
+**Roles that named a specific model move with the role.**
+- A8 pilot (was GPT-6.2 Sol, the mid tier) → DeepSeek V4.1 Flash.
+- C6 robustness (was GPT-6.2 Sol) → DeepSeek V4.1 Flash.
+- E1 judge panel: each candidate is judged by the two C2 makers that did not produce it, plus Gemma 4 31B. Baseline and RL candidates go to GLM-5.3, DeepSeek V4.1 Flash and Gemma 4 31B (the two top C2 tiers plus the open judge, as before).
+- Prompts are still developed on val with all three C2 models.
+
+**Prices (Token Factory pricing page, read 2026-12-03, ₹ per M tokens excl. GST, input / output; reasoning tokens billed as output; USD at ₹94):**
+
+| model | price | cost per 1,000-call run (~1.5M in + 0.2M out) |
+|---|---|---|
+| GLM-5.3 | 126 / 390 | ~₹267 ≈ $2.8 |
+| DeepSeek V4.1 Flash 1017, Standard | 14 / 55 (introductory) | ~₹32 ≈ $0.35 |
+| Sarvam 105B | 10 / 25 (introductory) | ~₹20 ≈ $0.2 |
+| Gemma 4 31B (judge) | 35 / 90 | — |
+
+**Budget, re-estimated with the plan's own call counts:**
+
+| item | estimate |
+|---|---|
+| A8 pilot + token check | ~$0.05k |
+| B3 | ~$0.2k |
+| C2 + C4 | ~$0.55k |
+| C5 | ≤ $0.07k |
+| C6 | ~$0.06k |
+| E1 | ~$0.1k |
+| prompt development | ~$0.2k |
+| **Planning figure** | **~$1.2k, range $1–2.5k** (the top of the range allows for heavy reasoning output). The A8 token check replaces it before A9. |
+
+- GLM-5.3 is ~85% of the spend, and its price is not introductory.
+- The introductory prices (DeepSeek, Sarvam) end with 2026. If they doubled, the total would rise by ~$0.1k.
+- The pre-registered cut order is unchanged.
+
+**Consequences, stated now.**
+- **Claims narrow.** No closed frontier model is in the line-up. H2 and H3 compare *open-weight* LLMs with the baselines, and every report says so. A null H2 result does not speak for frontier models.
+- **Pinning.** Each call logs the model id the API returns, as before. Before A8, a smoke test checks that Token Factory returns a stable id. If it does not, the id requested and the date are logged instead, and this is recorded as a limitation in A9.
+- **To be fixed in A8, before A9** (Sarvam's pages do not state them): reasoning settings, sampling parameters and the seed, rate limits, and the data-retention terms. Prompts contain only synthetic households and rule text.
