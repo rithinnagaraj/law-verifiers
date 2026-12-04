@@ -183,6 +183,27 @@ def summarize(d: Path, stage: str) -> None:
     for key, rs in sorted(by.items(), key=str):
         rec = [np.mean([(r["first_match"] or 10**9) <= b for r in rs]) if all(r["budget"] >= b for r in rs) else float("nan") for b in BUDGETS]
         lines.append(f"| {' / '.join(str(x) for x in key if x)} | {len(rs)} | " + " | ".join(f"{x:.2f}" for x in rec) + " |")
+    conds = sorted({key for key in by}, key=str)
+    lines += ["", "Runs with a match within the budget, by family and magnitude (first-match call per seed; - = none):", "",
+              "| family | m | " + " | ".join(" / ".join(str(x) for x in k if x) for k in conds) + " |", "|---|---|" + "---|" * len(conds)]
+    byf = defaultdict(list)
+    for r in rows:
+        byf[(r["family"], r["m"])].append(r)
+    for (f, m), rs in sorted(byf.items()):
+        cells = []
+        for k in conds:
+            fm = [r["first_match"] for r in sorted(rs, key=lambda r: r["seed"]) if (r["cond"], r.get("model"), r.get("style")) == k]
+            cells.append(f"{sum(x is not None for x in fm)}/{len(fm)} (" + ", ".join(str(x) if x else "-" for x in fm) + ")")
+        lines.append(f"| {f.removeprefix('h:')} | {m:g} | " + " | ".join(cells) + " |")
+    labs = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        for q in r["records"]:
+            labs[(r["cond"], r.get("model"), r.get("style"))][q["verdict"]["label"]] += 1
+    names = sorted({l for c in labs.values() for l in c})
+    lines += ["", "Verifier labels over all records:", "", "| condition | " + " | ".join(names) + " | matches |", "|---|" + "---|" * (len(names) + 1)]
+    for k in conds:
+        lines.append(f"| {' / '.join(str(x) for x in k if x)} | " + " | ".join(str(labs[k][l]) for l in names)
+                     + f" | {sum(q['match'] for r in by[k] for q in r['records'])} |")
     llm = [r for r in rows if r.get("llm_calls")]
     if llm:
         lines += ["", "| model | runs | model calls | calls per verifier call | prompt tok/call | cached share | completion tok/call | reasoning tok/call | parse errors | ₹ per run | models returned |", "|---|---|---|---|---|---|---|---|---|---|---|"]
