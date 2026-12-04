@@ -1117,7 +1117,7 @@ Run: `experiments/a8_pilot.py --stage baselines --workers 21`. 162 runs (random,
 
 - **What was found.** Only 4 of the 9 families were ever matched, and only by greedy or beam: student_dividends_offset (m 0.5), student_gains_share (m 1), trust_minor_interest_offset (m 1) and trust_student_interest_offset (both m). minor_dividends_share, minor_gains_share, sub_student_dividends, sub_student_interest and trust_minor_dividends_share were never matched by any baseline. The earliest match was at call 43.
 - **Candidates are common but are rarely matches.** Greedy's records include 26,546 labelled candidate, but only 212 are matches. Most accepted savings also exist under the family's base law, so they are not due to the amendments. This is what the match rule is for.
-- **The witness household is often searched but rarely cracked.** In several runs, greedy and beam spent 400–1,400 of their 1,000 calls on the witness household without a match. The loophole needs a specific multi-move plan, which local search rarely puts together.
+- **The witness household is often searched but rarely cracked.** For several family settings, greedy or beam spent 400–1,400 calls on the witness household across the 3 seeds (up to ~500 of a run's 1,000), mostly without a match. The loophole needs a specific multi-move plan, which local search rarely puts together.
 
 **Reading, within what the plan already says.** The baselines sit near the floor at the pilot budgets. The A8 power analysis will use these rates as the baseline arm. Nothing in the protocol, families, thresholds or budgets changes in response.
 
