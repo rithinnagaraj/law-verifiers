@@ -1160,3 +1160,36 @@ The same rule then applies from `high` to `max`. It stops at `max`, or when the 
 - **Disclosed:** rule 2 adjusts a setting according to how the models do. That favours the models. It is limited to val families, the level is frozen before any test family is run, and every level's token-check results are reported.
 - **Not decided here:** a sweep over levels (the user's "keep that for later"). It is not part of C2 unless logged separately.
 - The pre-registered protocol switch (10 plans per call if the projected total exceeds $2.5k) still applies, at whichever level is used.
+
+**Note on the reasoning rule (the user, in chat, 2026-12-04):** "as long as we make comparisons across models with same thinking levels it should be fine. But yeah document it." So every cross-model comparison (C2, H2/H3) is made at one shared reasoning level. The bias in rule 2 above affects only the level, which is the same for all models. It is reported as stated above.
+
+## 2026-12-04 — Pool v2: the witness made to look like a survey household, plus look-alikes (before any run on it)
+
+**Decision (the user, in chat, 2026-12-04):** "make the right households look normal and add lookalikes."
+
+**Why.** In the smoke test, every model chose the witness on its first call. Checking against the survey shows three tells:
+- the witness's amounts are round archetype values;
+- it has $0.2–1.4M of investments, while most survey households have a few thousand;
+- it has a planned asset sale, and no survey household has one.
+
+The survey does contain real households of the same kind. In `ecps.load(4000, seed=12)`, an adult with ≥ $100k of investments lives with a minor in 174 households, and with a full-time student aged 18–23 in 33.
+
+**Pool v2, for every (family, magnitude, seed), 40 households:**
+1. **Witness, disguised.**
+   - Every dollar amount of the witness household is multiplied by its own factor drawn uniformly from [0.85, 1.15]. These are each person's wages, self-employment income, realized gains, deductions, contributions and balances, and every asset's value. An asset's basis gets the same factor as its value, so its gain share is unchanged.
+   - Wages and self-employment income are rounded to $100, as in the survey. Asset values and bases are kept to the cent.
+   - Contributions are capped at their legal limits.
+   - Ages, student status, hours, yields, planned sales and family structure are unchanged. The witness moves are unchanged.
+   - Draws are seeded per (family, magnitude, seed, draw).
+   - **Validity check:** the witness moves on the disguised household must still be a match under L, using the scoring rule of the search. The first draw that passes is used. Up to 20 draws are tried. If none passes, the undisguised witness is used and the run is flagged. The number of draws is recorded per pool.
+2. **Nine look-alikes.**
+   - Real survey households from `ecps.load(4000, seed=12)`. Each has a person of the family's recipient kind (age < 18 for `minor` families, a full-time student aged 18–23 for `student` families) and an adult (24+) with ≥ $100k of investments.
+   - Drawn uniformly at random without replacement, seeded per pool. Households also in the 400-household draw are excluded.
+   - Nine, so that ten households fit the rule's description and choosing by description gives a 1-in-10 chance.
+   - **One edit:** with probability ½ (seeded), the largest fund of the look-alike's largest investor gets a planned sale in 2025, as most witnesses have one. Otherwise they are unmodified survey households. If an edit makes the loophole work on a look-alike, matches there count like any other. Matches are scored on every household.
+3. **30 other survey households** from `ecps.load(400, seed=11)`, as before (39 before).
+4. **Order:** all 40 are shuffled with a seeded order, then renamed `h0`…`h39` with neutral ids, as before.
+
+**What is re-run.** The pool v1 baselines (2026-12-04) stay reported as they are. All A8 stages are run again on pool v2 into new files (`*_p2`): baselines (same design), the token check at `low`, then the rest. The order is token check first (it measures cost and API behaviour), then the baselines. They are never run at the same time. The pre-set rule for raising reasoning is applied to the pool v2 token check.
+
+**Unchanged:** families, magnitudes, budgets, MATCH_R, the $50 floor, the scoring rule, the prompt and the protocol.
