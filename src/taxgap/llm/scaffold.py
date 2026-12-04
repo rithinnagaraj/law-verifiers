@@ -74,8 +74,9 @@ class Episode:
 
 
 class LLMProposer:
-    def __init__(self, pool: list, client, rule: str, plans_per_call: int = 1, max_refine: int = 3, top: int = 15, last: int = 15, max_calls: Optional[int] = None, budget: int = 1000, style: str = "plain"):
+    def __init__(self, pool: list, client, rule: str, plans_per_call: int = 1, max_refine: int = 3, top: int = 15, last: int = 15, max_calls: Optional[int] = None, budget: int = 1000, style: str = "plain", max_cost_inr: Optional[float] = None):
         self.pool, self.client, self.rule = pool, client, rule
+        self.max_cost_inr = max_cost_inr  # spend guard: the run stops once model calls cost this much
         self.ppc, self.max_refine, self.top, self.last = plans_per_call, max_refine, top, last
         self.max_calls = max_calls if max_calls is not None else 3 * budget
         self.ids = {h.id: k for k, h in enumerate(pool)}
@@ -157,6 +158,9 @@ class LLMProposer:
             self.pending = out
             return out
         while len(self.calls) < self.max_calls:
+            if self.max_cost_inr is not None and sum(c.get("cost_inr") or 0.0 for c in self.calls) >= self.max_cost_inr:
+                self.stopped_reason = f"spend cap (₹{self.max_cost_inr:,.0f})"
+                return []
             try:
                 reply = self.client.chat(self.messages())
             except ClientError as e:

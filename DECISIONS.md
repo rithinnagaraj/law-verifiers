@@ -1193,3 +1193,14 @@ The survey does contain real households of the same kind. In `ecps.load(4000, se
 **What is re-run.** The pool v1 baselines (2026-12-04) stay reported as they are. All A8 stages are run again on pool v2 into new files (`*_p2`): baselines (same design), the token check at `low`, then the rest. The order is token check first (it measures cost and API behaviour), then the baselines. They are never run at the same time. The pre-set rule for raising reasoning is applied to the pool v2 token check.
 
 **Unchanged:** families, magnitudes, budgets, MATCH_R, the $50 floor, the scoring rule, the prompt and the protocol.
+
+**Pool v2: built and checked (2026-12-04, before any search on it).** All 54 pilot pools (9 families × 2 magnitudes × 3 seeds) were built. `tests/test_pool2.py` passes (3 tests), and so do the 43 tests in `test_llm.py`.
+- **Disguise:** the witness still matches in every pool. 38 pools needed one draw, 6 needed 2, 8 needed 3 and 2 needed 4. No pool fell back to the undisguised witness.
+- **Fitting households per pool:** 10–13, made up of the witness, the 9 look-alikes and any survey household in the random 30 that also fits.
+- **Residual tells, measured, not acted on** (the design is run as registered):
+  1. **Wealth.** Among the fitting households, the witness is the richest investor in 6 of 54 pools and in the top 3 in 41. The archetypes are richer than most survey look-alikes. A model that picks the richest fitting household would still often land on it.
+  2. **Messiness.** After the disguise, 5% of the witness's amounts are whole thousands, against 47% for the look-alikes. Survey amounts are rounder than the disguised witness.
+
+  Both are reported in A9 as limitations of pool v2. The first is much weaker than in pool v1, where the witness was often the only fitting household.
+
+**Spend guard (new, a safety stop, not a design change).** Each token-check run stops once its model calls cost ₹1,500 (~$16). The stop is logged as `stopped_reason`, and those runs are reported as capped. Worst case for the whole token check: 18 × ₹1,500 ≈ $290. I check spend after the first minutes and stop the run if the projection is far off.

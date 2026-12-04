@@ -51,6 +51,7 @@ POOL_VERSION = 2  # DECISIONS 2026-12-04, "Pool v2"; outputs <stage>_p2
 BIG_N, BIG_SEED = 4000, 12  # look-alike source
 LOOKALIKES = 9
 DISGUISE_DRAWS = 20
+TOKENS_RUN_CAP_INR = 1500.0  # spend guard per token-check run (DECISIONS 2026-12-04)
 CATALOG = ("a5c1", "a5c2", "a5c3")
 BUDGETS = (100, 300, 1000)
 
@@ -161,7 +162,7 @@ def _proposer(j: dict, pool: list, rng):
     else:
         client = Client(j["model"], **j.get("params", {}))
     ppc = j.get("plans_per_call", 1)
-    return LLMProposer(pool, client, rule, plans_per_call=ppc, max_refine=j.get("max_refine", 3), budget=j["budget"], style=j["style"]), ppc
+    return LLMProposer(pool, client, rule, plans_per_call=ppc, max_refine=j.get("max_refine", 3), budget=j["budget"], style=j["style"], max_cost_inr=j.get("max_cost_inr")), ppc
 
 
 def job(j: dict) -> list:
@@ -207,7 +208,7 @@ def jobs_for(stage: str) -> list:
             for f in val:
                 for m in (0.5, 1.0):
                     out.append({"id": f"llm|{model}|plain|{f}|{m:g}|0", "cond": "llm", "model": model, "style": "plain", "family": f, "m": m, "seed": 0, "budget": 300,
-                                "params": dict(SEARCH_PARAMS)})
+                                "params": dict(SEARCH_PARAMS), "max_cost_inr": TOKENS_RUN_CAP_INR})
     if stage == "llm":
         from taxgap.llm.client import MID_MODEL, SEARCH_PARAMS
 

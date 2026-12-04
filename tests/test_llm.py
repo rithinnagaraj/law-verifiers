@@ -138,6 +138,20 @@ def test_batch_protocol_and_call_cap():
     assert search(pool, PLANTED_BASE8, stuck, 4, batch=1) == [] and len(stuck.calls) == 12 and "cap" in stuck.stopped_reason
 
 
+def test_spend_cap_ends_the_run():
+    pool = _pool()
+
+    class Pricey(FakeClient):
+        def chat(self, m):
+            r = super().chat(m)
+            r.log.cost_inr = 10.0
+            return r
+
+    pr = LLMProposer(pool, Pricey(lambda m: json.dumps(_plan(pool))), "R", budget=10, max_cost_inr=25.0)
+    recs = search(pool, PLANTED_BASE8, pr, 10, batch=1)
+    assert len(recs) == 3 and len(pr.calls) == 3 and "spend cap" in pr.stopped_reason
+
+
 def test_client_errors_end_the_run():
     pool = _pool()
 
