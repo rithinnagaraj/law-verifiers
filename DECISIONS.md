@@ -1104,3 +1104,23 @@ All LLM calls go through Sarvam Token Factory (OpenAI-compatible, https://api.sa
 - **Speed:** verifying one plan at a time costs ~14 s per call on one worker, so a 300-call LLM run takes ~70 min per worker. Runs are parallel across workers.
 
 **Still needed before the token check:** a Token Factory smoke test with the user's key (the model id returned, the usage fields, whether cached tokens are reported, rate limits).
+
+## 2026-12-04 — A8 baselines: result
+
+Run: `experiments/a8_pilot.py --stage baselines --workers 21`. 162 runs (random, greedy and beam × 9 pilot families × 2 magnitudes × 3 seeds × 1,000 verifier calls). All finished with no errors in 851 min (~14 h; the estimate was 6–7 h). The VM stopped after the run ended; the output was complete and is unaffected. Files: `results/a8/baselines.md` and `results/a8/baselines.jsonl.gz` (every record).
+
+| condition | recall@100 | recall@300 | recall@1000 |
+|---|---|---|---|
+| random | 0.00 | 0.00 | 0.00 (0/54) |
+| greedy | 0.02 | 0.02 | 0.13 (7/54) |
+| beam | 0.00 | 0.00 | 0.04 (2/54) |
+
+- **What was found.** Only 4 of the 9 families were ever matched, and only by greedy or beam: student_dividends_offset (m 0.5), student_gains_share (m 1), trust_minor_interest_offset (m 1) and trust_student_interest_offset (both m). minor_dividends_share, minor_gains_share, sub_student_dividends, sub_student_interest and trust_minor_dividends_share were never matched by any baseline. The earliest match was at call 43.
+- **Candidates are common but are rarely matches.** Greedy's records include 26,546 labelled candidate, but only 212 are matches. Most accepted savings also exist under the family's base law, so they are not due to the amendments. This is what the match rule is for.
+- **The witness household is often searched but rarely cracked.** In several runs, greedy and beam spent 400–1,400 of their 1,000 calls on the witness household without a match. The loophole needs a specific multi-move plan, which local search rarely puts together.
+
+**Reading, within what the plan already says.** The baselines sit near the floor at the pilot budgets. The A8 power analysis will use these rates as the baseline arm. Nothing in the protocol, families, thresholds or budgets changes in response.
+
+**Cost of time.** At ~5 min per 1,000-call baseline run per worker, the LLM-stage estimate of ~70 min per 300-call run per worker stands. Model latency still has to be measured.
+
+**Next:** the Token Factory smoke test and token check. Both need the user to set `SARVAM_API_KEY` on the VM.
