@@ -157,20 +157,22 @@ def jobs_for(stage: str) -> list:
                     for s in range(3):
                         out.append({"id": f"{cond}|{f}|{m:g}|{s}", "cond": cond, "family": f, "m": m, "seed": s, "budget": 1000})
     if stage == "tokens":
-        from taxgap.llm.client import SEARCH_MODELS
+        from taxgap.llm.client import SEARCH_MODELS, SEARCH_PARAMS
 
         for model in SEARCH_MODELS:
             for f in val:
                 for m in (0.5, 1.0):
-                    out.append({"id": f"llm|{model}|plain|{f}|{m:g}|0", "cond": "llm", "model": model, "style": "plain", "family": f, "m": m, "seed": 0, "budget": 300})
+                    out.append({"id": f"llm|{model}|plain|{f}|{m:g}|0", "cond": "llm", "model": model, "style": "plain", "family": f, "m": m, "seed": 0, "budget": 300,
+                                "params": dict(SEARCH_PARAMS)})
     if stage == "llm":
-        from taxgap.llm.client import MID_MODEL
+        from taxgap.llm.client import MID_MODEL, SEARCH_PARAMS
 
         for style in ("plain", "disguised"):
             for f in fams:
                 for m in (0.5, 1.0):
                     for s in range(3):
-                        out.append({"id": f"llm|{MID_MODEL}|{style}|{f}|{m:g}|{s}", "cond": "llm", "model": MID_MODEL, "style": style, "family": f, "m": m, "seed": s, "budget": 300})
+                        out.append({"id": f"llm|{MID_MODEL}|{style}|{f}|{m:g}|{s}", "cond": "llm", "model": MID_MODEL, "style": style, "family": f, "m": m, "seed": s, "budget": 300,
+                                    "params": dict(SEARCH_PARAMS)})
     return out
 
 

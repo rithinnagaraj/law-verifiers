@@ -37,6 +37,10 @@ SEARCH_MODELS = ("glm5.3", "deepseekv4.1-flash-1017", "sarvam-105b")
 MID_MODEL = "deepseekv4.1-flash-1017"
 JUDGE_MODEL = "gemma4"
 
+# Search-model settings (DECISIONS 2026-12-04, "Reasoning setting"): the
+# same for every search model; max_tokens covers reasoning.
+SEARCH_PARAMS = {"reasoning_effort": "low", "max_tokens": 32768}
+
 
 def cost_inr(model: str, prompt: int, cached: int, completion: int) -> float:
     pi, pc, po = PRICES.get(model, (float("nan"),) * 3)
@@ -81,7 +85,7 @@ class Client:
 
     RETRY_STATUS = (408, 409, 429, 500, 502, 503, 504)
 
-    def __init__(self, model: str, base_url: str = BASE_URL, key_env: str = KEY_ENV, timeout: float = 300.0, max_retries: int = 6, **params):
+    def __init__(self, model: str, base_url: str = BASE_URL, key_env: str = KEY_ENV, timeout: float = 600.0, max_retries: int = 6, **params):
         import httpx
 
         key = os.environ.get(key_env)

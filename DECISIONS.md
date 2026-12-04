@@ -1145,3 +1145,18 @@ Run: `experiments/a8_pilot.py --stage baselines --workers 21`. 162 runs (random,
 - **Observation (no change made):** all four models that answered chose `h8` on their first call. `h8` is the hidden witness household. The rule text describes the kind of household the amendments concern, and the witness has round amounts (the limitation stated on 2026-12-03). Baselines got the same pool. Reported in A9 as a limitation: in this pilot, choosing the household is easy for a model that reads the law, and the test is mainly whether it builds a working plan.
 
 **Consequence.** The pre-registered "provider defaults for the token check" cannot be used: GLM-5.3 at its default `max_tokens` never answers. A reasoning setting and an output cap have to be chosen before the token check. They set the spend, so the choice goes to the user. It is chosen on cost and time only, before any recall is measured.
+
+## 2026-12-04 — Reasoning setting (before the token check)
+
+**Decision (the user, in chat, 2026-12-04):** "use low for everything first and then increase it if necessary. A sweep is also an option but let's keep that for later."
+
+**Settings, the same for all three search models:** `reasoning_effort: "low"`, `max_tokens: 32768` (the cap covers reasoning; a reply cut off at the cap counts as an unreadable answer). Temperature and top_p stay at provider defaults (1 and 0.95). Client timeout is raised from 300 s to 600 s. In code: `llm.client.SEARCH_PARAMS`, sent by the token-check and llm stages of `a8_pilot.py`.
+
+**When to increase ("if necessary"), fixed now, before any run at low:** after the token check at low (3 val families × 2 magnitudes, 1 seed × 300 calls per model), all three search models move up together to `high`, and the token check is repeated, if either of these holds for any search model:
+1. more than 20% of its model calls give no readable plan (cut off, or no JSON); or
+2. it finds a match in none of its 6 val runs.
+
+The same rule then applies from `high` to `max`. It stops at `max`, or when the projected total would exceed $2.5k; then the highest level within budget is used.
+- **Disclosed:** rule 2 adjusts a setting according to how the models do. That favours the models. It is limited to val families, the level is frozen before any test family is run, and every level's token-check results are reported.
+- **Not decided here:** a sweep over levels (the user's "keep that for later"). It is not part of C2 unless logged separately.
+- The pre-registered protocol switch (10 plans per call if the projected total exceeds $2.5k) still applies, at whichever level is used.
