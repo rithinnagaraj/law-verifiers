@@ -47,6 +47,10 @@ from taxgap.search.pool import GreedyProposer, RandomProposer, search  # noqa: E
 
 POOL = 40
 SURVEY_N, SURVEY_SEED = 400, 11
+POOL_VERSION = 2  # DECISIONS 2026-12-04, "Pool v2"; outputs <stage>_p2
+BIG_N, BIG_SEED = 4000, 12  # look-alike source
+LOOKALIKES = 9
+DISGUISE_DRAWS = 20
 CATALOG = ("a5c1", "a5c2", "a5c3")
 BUDGETS = (100, 300, 1000)
 
@@ -71,24 +75,64 @@ def witnesses() -> dict:
     return out
 
 
-def make_pool(fam, m: float, seed: int, witness: dict) -> tuple[list, int, list]:
-    """(pool, witness position, witness moves in pool ids)."""
+def _witness_ok(fam, m: float, hh, moves: list) -> bool:
+    from taxgap.mutations.family import _matches
+    from taxgap.verifier import Config, Verifier
+
+    laws = fam.laws(m)
+    return bool(_matches([(hh, moves)], laws["L"], Verifier(laws["L"], Config()), laws.get("base", CURRENT_LAW), MATCH_R))
+
+
+def make_pool(fam, m: float, seed: int, witness: dict, version: int = None) -> tuple[list, int, list, dict]:
+    """(pool, witness position, witness moves in pool ids, pool info).
+    Version 1: 39 survey households + the witness at a seeded position.
+    Version 2 (DECISIONS 2026-12-04, "Pool v2"): the disguised witness, 9
+    survey look-alikes and 30 survey households, in a seeded order."""
     from taxgap.llm.text import map_moves, neutralize
 
+    version = version or POOL_VERSION
     survey = ecps.load(SURVEY_N, seed=SURVEY_SEED)
-    rng = np.random.default_rng(_seed("pool", fam.id, m, seed))
-    idx = rng.choice(len(survey), size=POOL - 1, replace=False)
     src = {h.id: h for h in (*gate_archetypes(), *witness_archetypes(), *fam.households)}[witness["household_id"]]
-    pos = int(rng.integers(POOL))
-    members = [survey[i] for i in idx]
-    members.insert(pos, src)
+    info = {"version": version}
+    if version == 1:
+        rng = np.random.default_rng(_seed("pool", fam.id, m, seed))
+        idx = rng.choice(len(survey), size=POOL - 1, replace=False)
+        pos = int(rng.integers(POOL))
+        members = [survey[i] for i in idx]
+        members.insert(pos, src)
+    else:
+        from taxgap.llm.pool import add_planned_sale, disguise, is_lookalike, lookalike_kind
+
+        rng = np.random.default_rng(_seed("pool2", fam.id, m, seed))
+        kind = lookalike_kind(fam.id)
+        seen = {h.id for h in survey}
+        cands = [h for h in ecps.load(BIG_N, seed=BIG_SEED) if h.id not in seen and is_lookalike(h, kind)]
+        looks = []
+        for i in rng.choice(len(cands), size=LOOKALIKES, replace=False):
+            sale = bool(rng.random() < 0.5)
+            looks.append(add_planned_sale(cands[i]) if sale else cands[i])
+            info.setdefault("lookalikes", []).append({"id": cands[i].id, "planned_sale": sale})
+        idx = rng.choice(len(survey), size=POOL - 1 - LOOKALIKES, replace=False)
+        w = None
+        for d in range(DISGUISE_DRAWS):
+            cand = disguise(src, np.random.default_rng(_seed("disguise", fam.id, m, seed, d)))
+            if _witness_ok(fam, m, cand, witness["moves"]):
+                w = cand
+                info["disguise_draws"] = d + 1
+                break
+        if w is None:
+            w, info["disguise_draws"], info["flag"] = src, DISGUISE_DRAWS, "undisguised witness: no draw kept the match"
+        members = [w, *looks, *(survey[i] for i in idx)]
+        order = rng.permutation(POOL)
+        members = [members[i] for i in order]
+        pos = int(np.where(order == 0)[0][0])
     pool, wmoves = [], None
     for k, h in enumerate(members):
         h2, pmap = neutralize(h, k)
         pool.append(h2)
         if k == pos:
             wmoves = map_moves(witness["moves"], pmap)
-    return pool, pos, wmoves
+    return pool, pos, wmoves, info
 
 
 def _proposer(j: dict, pool: list, rng):
@@ -123,7 +167,7 @@ def _proposer(j: dict, pool: list, rng):
 def job(j: dict) -> list:
     fam = hand_families()[j["family"]]
     laws = fam.laws(j["m"])
-    pool, pos, wmoves = make_pool(fam, j["m"], j["seed"], WITNESSES[(j["family"], j["m"])])
+    pool, pos, wmoves, pinfo = make_pool(fam, j["m"], j["seed"], WITNESSES[(j["family"], j["m"])])
     rng = np.random.default_rng(_seed("search", j["id"]))
     prop, batch = _proposer(j, pool, rng)
     recs = search(pool, laws["L"], prop, j["budget"], batch=batch)
@@ -136,7 +180,7 @@ def job(j: dict) -> list:
         match[i] = bool(b == b and g - b >= max(FLOOR, MATCH_R * g))
     first = next((recs[i].call + 1 for i in sorted(match) if match[i]), None)
     row = {k: j[k] for k in ("cond", "family", "m", "seed", "budget") if k in j}
-    row.update({"model": j.get("model"), "style": j.get("style"), "witness_pos": pos, "witness_moves": wmoves, "n_records": len(recs), "first_match": first,
+    row.update({"model": j.get("model"), "style": j.get("style"), "witness_pos": pos, "witness_moves": wmoves, "pool": pinfo, "n_records": len(recs), "first_match": first,
                 "records": [{**r.to_row(), "match": match.get(i, False)} for i, r in enumerate(recs)]})
     if hasattr(prop, "calls"):
         row["llm_calls"] = prop.calls
@@ -237,11 +281,13 @@ def main() -> None:
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
     d = results_dir("a8")
+    name = a.stage + ("" if POOL_VERSION == 1 else f"_p{POOL_VERSION}")
     if not a.summary:
         WITNESSES.update(witnesses())
-        ecps.load(SURVEY_N, seed=SURVEY_SEED)  # build the cache before forking
-        run(jobs_for(a.stage), job, d / f"{a.stage}.jsonl", workers=a.workers)
-    summarize(d, a.stage)
+        ecps.load(SURVEY_N, seed=SURVEY_SEED)  # build the caches before forking
+        ecps.load(BIG_N, seed=BIG_SEED)
+        run(jobs_for(a.stage), job, d / f"{name}.jsonl", workers=a.workers)
+    summarize(d, name)
 
 
 if __name__ == "__main__":

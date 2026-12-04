@@ -39,7 +39,7 @@ def main() -> None:
     WITNESSES.update(witnesses())
     fid = pilot_families()[0]
     fam = hand_families()[fid]
-    pool, _, _ = make_pool(fam, 1.0, 0, WITNESSES[(fid, 1.0)])
+    pool = make_pool(fam, 1.0, 0, WITNESSES[(fid, 1.0)], version=1)[0]  # as run on 2026-12-04
     pr = LLMProposer(pool, None, rule_text(fam, 1.0, "plain"), budget=300)
     msgs = pr.messages()
     out = {"family": fid, "m": 1.0, "prompt_chars": sum(len(m["content"]) for m in msgs), "models": {}}
