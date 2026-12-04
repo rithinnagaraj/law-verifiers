@@ -52,6 +52,7 @@ BIG_N, BIG_SEED = 4000, 12  # look-alike source
 LOOKALIKES = 9
 DISGUISE_DRAWS = 20
 TOKENS_RUN_CAP_INR = 1500.0  # spend guard per token-check run (DECISIONS 2026-12-04)
+LLM_RUN_CAP_INR = 400.0  # spend guard per llm-stage run (DECISIONS 2026-12-05, cost rule)
 CATALOG = ("a5c1", "a5c2", "a5c3")
 BUDGETS = (100, 300, 1000)
 
@@ -217,7 +218,7 @@ def jobs_for(stage: str) -> list:
                 for m in (0.5, 1.0):
                     for s in range(3):
                         out.append({"id": f"llm|{MID_MODEL}|{style}|{f}|{m:g}|{s}", "cond": "llm", "model": MID_MODEL, "style": style, "family": f, "m": m, "seed": s, "budget": 300,
-                                    "params": dict(SEARCH_PARAMS)})
+                                    "params": dict(SEARCH_PARAMS), "plans_per_call": 10, "max_refine": 0, "max_cost_inr": LLM_RUN_CAP_INR})
     return out
 
 

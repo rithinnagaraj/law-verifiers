@@ -1204,3 +1204,33 @@ The survey does contain real households of the same kind. In `ecps.load(4000, se
   Both are reported in A9 as limitations of pool v2. The first is much weaker than in pool v1, where the witness was often the only fitting household.
 
 **Spend guard (new, a safety stop, not a design change).** Each token-check run stops once its model calls cost ₹1,500 (~$16). The stop is logged as `stopped_reason`, and those runs are reported as capped. Worst case for the whole token check: 18 × ₹1,500 ≈ $290. I check spend after the first minutes and stop the run if the projection is far off.
+
+## 2026-12-05 — A8 token check (pool v2, reasoning `low`): result, the reasoning rule and the cost rule
+
+Run: `a8_pilot.py --stage tokens`, pool v2, GLM-5.3, DeepSeek V4.1 Flash and Sarvam 105B, `reasoning_effort: low`, `max_tokens: 32768`, plain, the plan's protocol (1 plan per call, up to 3 refinements). 3 val families × 2 magnitudes × 1 seed × 300 verifier calls. All 18 runs spent their budget, with no errors and no spend cap hit. Files: `results/a8/tokens_p2.md` and `tokens_p2.jsonl.gz`.
+
+| model | runs with a match (of 6) | first match (calls) | model calls per verifier call | unreadable answers | output tokens per call (reasoning) | ₹ per 300-call run |
+|---|---|---|---|---|---|---|
+| GLM-5.3 | 6 | 1, 2, 3, 10, 15, 32 | 1.14 | 1 of 2,046 (0.05%) | 2,035 (1,728) | 613 |
+| DeepSeek V4.1 Flash | 6 | 1, 3, 14, 17, 59, 142 | 1.17 | 304 of 2,109 (14.4%) | 18,749 (18,402) | 406 |
+| Sarvam 105B | 4 (none on `sub_student_dividends`) | 2, 3, 4, 5 | 1.01 | 10 of 1,817 (0.6%) | 12,094 (11,696) | 113 |
+
+- **Which households.**
+  - DeepSeek's matches were all on the witness.
+  - Sarvam spent 278–289 of 300 calls on the witness in its successful runs. In its 2 failed runs it barely tried it (0 and 1 calls).
+  - GLM-5.3 also matched on other households in 5 of 6 runs; in 2 runs, its first match was not on the witness.
+- **Not yet comparable to the baselines:** the pool v1 baselines ran on a different pool. The pool v2 baselines start now.
+
+**Reasoning rule (pre-set 2026-12-04): no increase.**
+- Rule 1: no model had > 20% unreadable answers. The highest is DeepSeek at 14.4%.
+- Rule 2: every model matched in at least one val run.
+
+So C2 stays at `low` for all three models, frozen at the A9 freeze unless something else is logged.
+
+**Cost rule (pre-set 2026-12-03): triggered.** The projection uses the measured ₹ per 1,000 verifier calls at the plan's protocol (×10/3 of the 300-call figures): GLM-5.3 ₹2,043 (~$21.7), DeepSeek ₹1,352 (~$14.4), Sarvam ₹376 (~$4.0), so ~$40 per model triple. C2 + C4 alone (3 models × 2 styles × 20 test targets × 5 seeds × 1,000 calls = 200 runs per model) projects to **~$8.0k**. With B3 (~$2.0k), C6 on DeepSeek (~$2.4k) and the A8 llm stage (~$0.5k), the total is ~$13k, far above $2.5k. **So C2 uses the 10-plan protocol** (`plans_per_call` 10, `max_refine` 0, ~100 model calls per 1,000-call run).
+- Rough projection at that protocol, assuming the same tokens per call: ~$1.3–1.5k in total. The A8 llm stage measures DeepSeek's real tokens per call at 10 plans. A short 10-plan token check of GLM-5.3 and Sarvam is still needed before the A9 freeze.
+- As pre-registered, the A8 llm stage (the variance runs) uses the protocol C2 will use: 10 plans per call, no refinement. Spend guard: ₹400 per run.
+- Phase D keeps the plan's episode protocol. That difference between C2 and D5 is reported.
+- The decision uses token counts and prices only.
+
+**Next:** the pool v2 baselines (`--stage baselines`, `baselines_p2`, ~14 h), then the A8 llm stage on pool v2. One experiment at a time.
