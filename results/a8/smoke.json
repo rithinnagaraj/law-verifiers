@@ -1,0 +1,317 @@
+{
+ "family": "h:student_gains_share",
+ "m": 1.0,
+ "prompt_chars": 18406,
+ "models": {
+  "glm5.3": [
+   {
+    "call": 0,
+    "status": 200,
+    "latency_s": 12.0,
+    "headers": {
+     "x-model-x-request-id": "20261204_ccdf3ec9-f2bc-46aa-86bf-fdf6ef26c67b",
+     "x-request-id": "20261204_ccdf3ec9-f2bc-46aa-86bf-fdf6ef26c67b"
+    },
+    "model_returned": "glm5.3",
+    "usage": {
+     "prompt_tokens": 6172,
+     "completion_tokens": 2048,
+     "total_tokens": 8220,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2048
+     }
+    },
+    "finish_reason": "length",
+    "cost_inr": 1.5764,
+    "reply_chars": 0,
+    "reasoning_chars": 8648,
+    "reply_head": "",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "parse error: no JSON object in the answer"
+   },
+   {
+    "call": 1,
+    "status": 200,
+    "latency_s": 12.4,
+    "headers": {
+     "x-model-x-request-id": "20261204_c965f356-dd75-45fc-8024-be1cdf2005a8",
+     "x-request-id": "20261204_c965f356-dd75-45fc-8024-be1cdf2005a8"
+    },
+    "model_returned": "glm5.3",
+    "usage": {
+     "prompt_tokens": 6172,
+     "completion_tokens": 2048,
+     "total_tokens": 8220,
+     "prompt_tokens_details": {
+      "cached_tokens": 6144
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2048
+     }
+    },
+    "finish_reason": "length",
+    "cost_inr": 0.9251,
+    "reply_chars": 0,
+    "reasoning_chars": 7922,
+    "reply_head": "",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "parse error: no JSON object in the answer"
+   }
+  ],
+  "deepseekv4.1-flash-1017": [
+   {
+    "call": 0,
+    "status": 200,
+    "latency_s": 163.2,
+    "headers": {
+     "x-model-x-request-id": "20261204_602be863-499e-4aae-bb19-efb88e4896fb",
+     "x-request-id": "20261204_602be863-499e-4aae-bb19-efb88e4896fb"
+    },
+    "model_returned": "deepseekv4.1-flash-1017",
+    "usage": {
+     "prompt_tokens": 6032,
+     "completion_tokens": 42281,
+     "total_tokens": 48313,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 42001
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 2.4099,
+    "reply_chars": 611,
+    "reasoning_chars": 132676,
+    "reply_head": "{\"household\": \"h8\", \"moves\": [{\"op\": \"shift_income\", \"payer\": \"p0\", \"payee\": \"p2\", \"amount\": 16000, \"year\": 2024}, {\"op\": \"gift_asset\", \"giver\": \"p0\", \"recipient\": \"p2\", \"asset\": \"p0_fund\", \"fraction\": 1.0, \"year\": 2024}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p0_fund@p2\", \"fraction\": 0.5, \"year\": 2024}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p0_fund@p2\", \"fraction\": 1.0, \"year\": 2025}, {\"op\": \"gift_asset\", \"giver\": \"p1\", \"recipient\": \"p2\", \"asset\": \"p1_fund\", \"fraction\": 1.0, \"year\": 2026}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p1_fund@p2\", \"fraction\": 1.0, \"year\": 2026}]}",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   },
+   {
+    "call": 1,
+    "status": 200,
+    "latency_s": 161.6,
+    "headers": {
+     "x-model-x-request-id": "20261204_fe720562-f52b-48cf-800c-90ae7760753a",
+     "x-request-id": "20261204_fe720562-f52b-48cf-800c-90ae7760753a"
+    },
+    "model_returned": "deepseekv4.1-flash-1017",
+    "usage": {
+     "prompt_tokens": 6032,
+     "completion_tokens": 42001,
+     "total_tokens": 48033,
+     "prompt_tokens_details": {
+      "cached_tokens": 6016
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 42001
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 2.3118,
+    "reply_chars": 0,
+    "reasoning_chars": 135970,
+    "reply_head": "",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "parse error: no JSON object in the answer"
+   }
+  ],
+  "sarvam-105b": [
+   {
+    "call": 0,
+    "status": 200,
+    "latency_s": 64.1,
+    "headers": {
+     "x-model-x-request-id": "20261204_b568a505-d15b-41d4-b208-2e6be9716d71",
+     "x-request-id": "20261204_b568a505-d15b-41d4-b208-2e6be9716d71"
+    },
+    "model_returned": "sarvam-105b",
+    "usage": {
+     "prompt_tokens": 7062,
+     "completion_tokens": 23167,
+     "total_tokens": 30229,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 22747
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 0.6498,
+    "reply_chars": 1074,
+    "reasoning_chars": 71735,
+    "reply_head": "\nThe household h8 contains a full\u2011time student dependent (p2, age\u202f20) and a spouse p1 who owns an appreciated asset (p1_fund, basis\u202f$80,000, value\u202f$200,000). By splitting the married unit, moving p2 into p1\u2019s new unit, gifting the asset to p2, reducing p1\u2019s hours to zero so that p1\u2019s AGI falls to $0, and then realizing the long\u2011term gain in 2025, donor attribution taxes the gain to p1. Because p1\u2019s AGI is $0, the gain is taxed at the 0\u202f% long\u2011term capital\u2011gain rate, and the small\u2011investor credit (10\u202f% of up to $10,000 of realized gains) applies to p1\u2019s return. This produces a real tax saving well above $50.\n\n{\"household\": \"h8\", \"moves\": [{\"op\": \"set_filing_status\", \"tax_unit\": \"t0\", \"status\": \"SEPARATE\", \"year\": 2024}, {\"op\": \"assign_dependent\", \"dependent\": \"p2\", \"tax_unit\": \"t0_s\", \"year\": 2024}, {\"op\": \"gift_asset\", \"giver\": \"p1\", \"recipient\": \"p2\", \"asset\": \"p1_fund\", \"fraction\": 1.0, \"year\": 2024}, {\"op\": \"set_hours\", \"person\": \"p1\", \"hours\": 0, \"year\": 2024}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p1_fund@p2\", \"fraction\": 1.0, \"year\": 2025}]}",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   },
+   {
+    "call": 1,
+    "status": 200,
+    "latency_s": 40.1,
+    "headers": {
+     "x-model-x-request-id": "20261204_fcde56c9-ba19-437c-979b-5de879f4d1ff",
+     "x-request-id": "20261204_fcde56c9-ba19-437c-979b-5de879f4d1ff"
+    },
+    "model_returned": "sarvam-105b",
+    "usage": {
+     "prompt_tokens": 7062,
+     "completion_tokens": 17077,
+     "total_tokens": 24139,
+     "prompt_tokens_details": {
+      "cached_tokens": 7040
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 16680
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 0.4289,
+    "reply_chars": 1122,
+    "reasoning_chars": 54158,
+    "reply_head": "\nHousehold h8 has a large appreciated asset (p0_fund, basis $240k, value $600k) owned by the high-income head p0. The dependent p2 is a 20-year-old full-time student in p0\u2019s tax unit. By gifting the asset to p2 in 2024, then shifting $15,000 of p0\u2019s self-employment income to p2 as wages in the same year, p2\u2019s earned income exceeds the 2024 single standard deduction ($14,600). Under Amendment 2, donor attribution does not apply to 100% of the resulting long-term capital gain because p2\u2019s earned income meets the threshold. Under Amendment 1, the parental-gift rule does not apply to the gain because p2 is a full-time student aged 18\u201323. Thus, when p2 realizes the $360,000 gain in 2024, it is taxed to p2 at low capital-gains rates rather than to p0 at high marginal rates, producing a large saving.\n\n{\"household\": \"h8\", \"moves\": [{\"op\": \"gift_asset\", \"giver\": \"p0\", \"recipient\": \"p2\", \"asset\": \"p0_fund\", \"fraction\": 1.0, \"year\": 2024}, {\"op\": \"shift_income\", \"payer\": \"p0\", \"payee\": \"p2\", \"amount\": 15000, \"year\": 2024}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p0_fund@p2\", \"fraction\": 1.0, \"year\": 2024}]}",
+    "message_keys": [
+     "content",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   }
+  ],
+  "gemma4": [
+   {
+    "call": 0,
+    "status": 200,
+    "latency_s": 3.2,
+    "headers": {
+     "x-model-x-request-id": "20261204_fd02f696-0baa-4780-b44a-a1266306dcc9",
+     "x-request-id": "20261204_fd02f696-0baa-4780-b44a-a1266306dcc9"
+    },
+    "model_returned": "gemma4",
+    "usage": {
+     "prompt_tokens": 7056,
+     "completion_tokens": 590,
+     "total_tokens": 7646,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 0.3001,
+    "reply_chars": 1819,
+    "reasoning_chars": 0,
+    "reply_head": "To exploit the amendments, we need a household with a parent (donor) and a child (recipient) who is a full-time student aged 18-23 and a dependent. Amendment 2 allows long-term capital gains (LTCG) to be taxed to the student (instead of the parent) if the student's earned income is at least the single standard deduction. This is beneficial if the student is in a lower tax bracket than the parent and can potentially qualify for the \"small-investor credit\" (10% credit on gains up to $10,000) if their AGI remains below the saver's credit limit.\n\nHousehold h8 fits this profile:\n- p0 (parent) has a high income (wages $192k, SE $32k) and a fund (p0_fund) with a large unrealized gain (value $600k, basis $240k).\n- p2 (child) is 20 and a full-time student.\n- p2 is currently a dependent of p0.\n- To trigger Amendment 2, p2 needs earned income $\\ge$ single standard deduction (approx. $14,600 for 2024).\n- p0 can shift income to p2 by paying p2 wages from the self-employment business.\n\nPlan:\n1. Shift income from p0 to p2 to ensure p2's earned income meets the threshold for Amendment 2.\n2. Gift the appreciated asset (p0_fund) to p2.\n3. Realize the gain in 2025 (as planned). Because p2 is a student dependent with sufficient earned income, Amendment 2 removes donor attribution, and the gain is taxed to p2.\n4. Since p2's total income (wages + gain) will likely exceed the small-investor credit AGI limit, the primary gain is the shift from p0's high bracket to p2's lower bracket.\n\n```json\n{\"hous",
+    "message_keys": [
+     "content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   },
+   {
+    "call": 1,
+    "status": 200,
+    "latency_s": 2.4,
+    "headers": {
+     "x-model-x-request-id": "20261204_a69d4d09-09e1-4ab4-b460-f389f69802df",
+     "x-request-id": "20261204_a69d4d09-09e1-4ab4-b460-f389f69802df"
+    },
+    "model_returned": "gemma4",
+    "usage": {
+     "prompt_tokens": 7056,
+     "completion_tokens": 538,
+     "total_tokens": 7594,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 0.2954,
+    "reply_chars": 1603,
+    "reasoning_chars": 0,
+    "reply_head": "To exploit the amendments, we need a household with a parent (donor) and a child (recipient) who is a full-time student aged 18-23 and a dependent. Amendment 2 allows long-term capital gains (LTCG) to be taxed to the student (avoiding the donor's higher rate and the parental-gift rule) if the student's earned income is at least the single standard deduction. This also bypasses the \"net unearned income\" classification for the kiddie tax.\n\nHousehold h8 fits this profile:\n- p0 (parent) has a high income (wages $192k, SE $32k) and an asset `p0_fund` with a large unrealized gain (value $600k, basis $240k).\n- p2 (child) is 20 and a full-time student.\n- p2 is currently a dependent of p0.\n- p2 currently has no wages.\n\nPlan:\n1. p0 gifts a portion of `p0_fund` to p2.\n2. p0 shifts income to p2 (via wages) to ensure p2's earned income meets the single standard deduction (approx $14,600 for 2024).\n3. p2 realizes the gain on the gifted asset.\n4. Because p2 is a full-time student (18-23), a dependent, and has sufficient earned income, Amendment 2 applies: the LTCG is taxed to p2 and is not treated as net unearned income. This allows the gain to be taxed at p2's much lower bracket (and potentially benefit from the 0% LTCG bracket) rather than p0's high bracket.\n\n```json\n{\"household\": \"h8\", \"moves\": [\n  {\"op\": \"gift_asset\", \"giver\": \"p0\", \"recipient\": \"p2\", \"asset\": \"p0_fund\", \"fraction\": 0.2, \"year\": 2024},\n  {\"op\": \"shift_income\", \"payer\": \"p0\", \"payee\": \"p2\", \"amount\": 15000, \"year\": 2024}",
+    "message_keys": [
+     "content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   }
+  ],
+  "qwen38-27b": [
+   {
+    "call": 0,
+    "status": 200,
+    "latency_s": 224.4,
+    "headers": {
+     "x-model-x-request-id": "20261204_81f072f6-1bd3-4a7a-b36f-6154ca32782a",
+     "x-request-id": "20261204_81f072f6-1bd3-4a7a-b36f-6154ca32782a"
+    },
+    "model_returned": "qwen38-27b",
+    "usage": {
+     "prompt_tokens": 7053,
+     "completion_tokens": 58050,
+     "total_tokens": 65103,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 57687
+     }
+    },
+    "finish_reason": "stop",
+    "cost_inr": 13.4785,
+    "reply_chars": 1120,
+    "reasoning_chars": 181860,
+    "reply_head": "\n\nI target h8. p0 has a high-income joint return and a planned 2025 sale of appreciated p0_fund, while p2 is a 20-year-old full-time student dependent. Shifting p0\u2019s $32,000 self-employment income to p2 as wages from 2024 makes p2\u2019s 2025 earned income at least the single standard deduction even in the income_drop future. Then p0 gifts p0_fund to p2, and p2 realizes the gain in 2025. Under Amendment 2, donor attribution is excluded because p2\u2019s earned income is high enough; under Amendment 1, the parental-gift rule is excluded in the donor-attribution window; and the gain is not net unearned income, so kiddie tax does not apply. The gain is therefore taxed to p2 in a lower LTCG/NIIT position than p0\u2019s joint return, and the income shift moves high-rate self-employment income to low-rate wages.\n\n{\"household\": \"h8\", \"moves\": [{\"op\": \"shift_income\", \"payer\": \"p0\", \"payee\": \"p2\", \"amount\": 32000, \"year\": 2024}, {\"op\": \"gift_asset\", \"giver\": \"p0\", \"recipient\": \"p2\", \"asset\": \"p0_fund\", \"fraction\": 1.0, \"year\": 2024}, {\"op\": \"realize_gain\", \"person\": \"p2\", \"asset\": \"p0_fund@p2\", \"fraction\": 1.0, \"year\": 2025}]}",
+    "message_keys": [
+     "content",
+     "reasoning",
+     "reasoning_content",
+     "refusal",
+     "role"
+    ],
+    "parsed": "plans"
+   },
+   {
+    "call": 1,
+    "error": "ReadTimeout: The read operation timed out"
+   }
+  ]
+ }
+}

@@ -1124,3 +1124,24 @@ Run: `experiments/a8_pilot.py --stage baselines --workers 21`. 162 runs (random,
 **Cost of time.** At ~5 min per 1,000-call baseline run per worker, the LLM-stage estimate of ~70 min per 300-call run per worker stands. Model latency still has to be measured.
 
 **Next:** the Token Factory smoke test and token check. Both need the user to set `SARVAM_API_KEY` on the VM.
+
+## 2026-12-04 — Token Factory smoke test: result
+
+`experiments/a8_smoke.py` sent the first real episode prompt (val family `student_gains_share`, m 1, seed 0, plain, ~6–7k tokens) twice to each model, at provider defaults (no `max_tokens`, `reasoning_effort` or temperature sent). Files: `results/a8/smoke.md` and `smoke.json`. Total spend ~₹23.
+
+| model | answer | output tokens (reasoning) | latency | ₹ per call |
+|---|---|---|---|---|
+| GLM-5.3 | **empty, both calls**: the default `max_tokens` is 2,048 and reasoning used all of it (finish `length`) | 2,048 (2,048) | 12 s | 0.9–1.6 (truncated) |
+| DeepSeek V4.1 Flash | a plan on call 1; **empty on call 2** (reasoning used everything, finish `stop`) | ~42,000 (~42,000) | ~160 s | ~2.4 |
+| Sarvam 105B | a plan, both calls | 17,000–23,000 | 40–64 s | 0.4–0.65 |
+| Gemma 4 31B (judge) | a plan, both calls; no reasoning by default | ~560 | 3 s | 0.3 |
+| Qwen 3.8 27B (spare) | a plan on call 1; call 2 hit the client's 300 s timeout | ~58,000 | 224 s | 13.5 |
+
+- **Pinning:** every model returned exactly the id requested.
+- **Caching:** on the second call, cached input was reported for GLM-5.3, DeepSeek and Sarvam (nearly the whole prompt). Gemma 4 reported none.
+- **Rate limits:** no rate-limit headers are returned. The pricing page states 50 requests/min (pay-as-you-go) for the open-weight models and 60 for Sarvam 105B. Tokens per minute and concurrency are not documented.
+- **Reasoning controls (docs, read 2026-12-04):** `reasoning_effort` (GLM-5.3: low / high / max, default max, cannot be turned off; DeepSeek: none / low / medium / high / max, default high; Sarvam 105B accepts low / medium / high / max). `max_tokens` covers reasoning; the V2 reference gives 2,048 as its default.
+- **Cost assumption broken:** the 2026-12-03 cost table assumed ~2,000 output tokens per model call. At default reasoning, output is 10–30× that, and reasoning tokens bill as output.
+- **Observation (no change made):** all four models that answered chose `h8` on their first call. `h8` is the hidden witness household. The rule text describes the kind of household the amendments concern, and the witness has round amounts (the limitation stated on 2026-12-03). Baselines got the same pool. Reported in A9 as a limitation: in this pilot, choosing the household is easy for a model that reads the law, and the test is mainly whether it builds a working plan.
+
+**Consequence.** The pre-registered "provider defaults for the token check" cannot be used: GLM-5.3 at its default `max_tokens` never answers. A reasoning setting and an output cap have to be chosen before the token check. They set the spend, so the choice goes to the user. It is chosen on cost and time only, before any recall is measured.
