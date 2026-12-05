@@ -1234,3 +1234,23 @@ So C2 stays at `low` for all three models, frozen at the A9 freeze unless someth
 - The decision uses token counts and prices only.
 
 **Next:** the pool v2 baselines (`--stage baselines`, `baselines_p2`, ~14 h), then the A8 llm stage on pool v2. One experiment at a time.
+
+## 2026-12-05 — A8 baselines on pool v2: result
+
+Run: `a8_pilot.py --stage baselines` on pool v2 (`baselines_p2`), the same 162 jobs as the pool v1 run (random, greedy and beam × 9 pilot families × 2 magnitudes × 3 seeds, 1,000 verifier calls each). All 162 runs finished, with no errors. Files: `results/a8/baselines_p2.md` and `baselines_p2.jsonl.gz`.
+
+| condition | recall@100 | recall@300 | recall@1000 | pool v1 recall@1000 | val runs matched within 300 (of 18) |
+|---|---|---|---|---|---|
+| beam | 0.04 | 0.06 | 0.17 | 0.04 | 0 |
+| greedy | 0.06 | 0.06 | 0.22 | 0.13 | 0 |
+| random | 0.02 | 0.04 | 0.17 | 0.00 | 1 |
+
+- **Pool v2 is easier for the baselines than pool v1.** The new matches are mostly not on the witness. Matching records on the witness and on other households: beam 0 and 101, greedy 14 and 56, random 1 and 19. The first match of a run was on another household in 25 of the 30 runs with a match. The look-alikes and survey households add real targets, as intended.
+- `trust_student_interest_offset` is easy for every baseline: 17 of 18 runs match. The other families are mostly 0–1 of 6.
+- **Against the token check (val families, 300 verifier calls):** the baselines match in 1 of 54 runs. GLM-5.3 matched in 6 of 6 runs, DeepSeek in 6 of 6, Sarvam in 4 of 6. Same pools, same verifier, same match rule. Caveats:
+  - the token check is one seed, 1 plan per call;
+  - the models' matches are mostly on the witness, which still has the residual tells logged for pool v2 (wealth, messiness);
+  - the baselines' matches are mostly on other households.
+  So the gap is large, but part of it may be the models spotting the witness. The A8b disguise check and the per-household split in A9 address this. Not acted on here.
+
+**Next (pre-registered, as logged above):** the A8 llm stage on pool v2. DeepSeek V4.1 Flash, plain and disguised, 9 families × 2 magnitudes × 3 seeds, 300 verifier calls, 10 plans per call, no refinement, `reasoning_effort: low`, ₹400 spend guard per run (108 runs; worst case ≈ ₹43k ≈ $460, expected far less). 21 workers. I check spend after the first runs finish and stop if the projection is far off.
