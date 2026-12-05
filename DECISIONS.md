@@ -1254,3 +1254,11 @@ Run: `a8_pilot.py --stage baselines` on pool v2 (`baselines_p2`), the same 162 j
   So the gap is large, but part of it may be the models spotting the witness. The A8b disguise check and the per-household split in A9 address this. Not acted on here.
 
 **Next (pre-registered, as logged above):** the A8 llm stage on pool v2. DeepSeek V4.1 Flash, plain and disguised, 9 families × 2 magnitudes × 3 seeds, 300 verifier calls, 10 plans per call, no refinement, `reasoning_effort: low`, ₹400 spend guard per run (108 runs; worst case ≈ ₹43k ≈ $460, expected far less). 21 workers. I check spend after the first runs finish and stop if the projection is far off.
+
+## 2026-12-06 — A8 llm stage, mid-run check (44 of 108 runs, all plain so far): logged, not acted on
+
+- Spend: ₹62 per run on average (max ₹400 guard, none hit). Projected ~₹6.7k (~$75) for the 108 runs.
+- 38 of 44 runs matched within 300 verifier calls. Matching records: 1,666 on the witness, 1,280 on other households.
+- **Unreadable answers: 465 of 1,872 model calls (24.8%)**, above the 20% line of the reasoning rule. 462 of them ended with `finish_reason: length`: the reply hit the 32,768-token cap, almost all of it reasoning, before the JSON. At 1 plan per call (the token check) the rate was 14.4%. The 10-plan protocol makes DeepSeek reason longer per call.
+- The reasoning rule was set for the token check, and raising `reasoning_effort` would make the cut-offs worse, not better. So the rule is not applied here, and the run continues unchanged: it measures the 10-plan protocol as registered.
+- Open question for the user, before the A9 freeze: how C2 should handle the cut-offs (a higher `max_tokens`, fewer plans per call, or keep them counted as wasted calls). It is decided before any test family runs, and the same for all models. The pending 10-plan token check of GLM-5.3 and Sarvam measures their rate too.
