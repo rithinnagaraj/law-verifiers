@@ -53,6 +53,7 @@ LOOKALIKES = 9
 DISGUISE_DRAWS = 20
 TOKENS_RUN_CAP_INR = 1500.0  # spend guard per token-check run (DECISIONS 2026-12-04)
 LLM_RUN_CAP_INR = 400.0  # spend guard per llm-stage run (DECISIONS 2026-12-05, cost rule)
+LONG_MAX_TOKENS = 65536  # the higher length limit checked by --stage tokens10 (DECISIONS 2026-12-06)
 CATALOG = ("a5c1", "a5c2", "a5c3")
 BUDGETS = (100, 300, 1000)
 
@@ -210,6 +211,14 @@ def jobs_for(stage: str) -> list:
                 for m in (0.5, 1.0):
                     out.append({"id": f"llm|{model}|plain|{f}|{m:g}|0", "cond": "llm", "model": model, "style": "plain", "family": f, "m": m, "seed": 0, "budget": 300,
                                 "params": dict(SEARCH_PARAMS), "max_cost_inr": TOKENS_RUN_CAP_INR})
+    if stage == "tokens10":
+        from taxgap.llm.client import SEARCH_MODELS, SEARCH_PARAMS
+
+        for model in SEARCH_MODELS:
+            for f in val:
+                for m in (0.5, 1.0):
+                    out.append({"id": f"llm|{model}|plain|{f}|{m:g}|0|mt{LONG_MAX_TOKENS}", "cond": "llm", "model": model, "style": "plain", "family": f, "m": m, "seed": 0, "budget": 300,
+                                "params": {**SEARCH_PARAMS, "max_tokens": LONG_MAX_TOKENS}, "plans_per_call": 10, "max_refine": 0, "max_cost_inr": LLM_RUN_CAP_INR})
     if stage == "llm":
         from taxgap.llm.client import MID_MODEL, SEARCH_PARAMS
 
@@ -278,7 +287,7 @@ WITNESSES: dict = {}
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True, choices=("dry", "baselines", "tokens", "llm"))
+    ap.add_argument("--stage", required=True, choices=("dry", "baselines", "tokens", "tokens10", "llm"))
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()

@@ -1262,3 +1262,20 @@ Run: `a8_pilot.py --stage baselines` on pool v2 (`baselines_p2`), the same 162 j
 - **Unreadable answers: 465 of 1,872 model calls (24.8%)**, above the 20% line of the reasoning rule. 462 of them ended with `finish_reason: length`: the reply hit the 32,768-token cap, almost all of it reasoning, before the JSON. At 1 plan per call (the token check) the rate was 14.4%. The 10-plan protocol makes DeepSeek reason longer per call.
 - The reasoning rule was set for the token check, and raising `reasoning_effort` would make the cut-offs worse, not better. So the rule is not applied here, and the run continues unchanged: it measures the 10-plan protocol as registered.
 - Open question for the user, before the A9 freeze: how C2 should handle the cut-offs (a higher `max_tokens`, fewer plans per call, or keep them counted as wasted calls). It is decided before any test family runs, and the same for all models. The pending 10-plan token check of GLM-5.3 and Sarvam measures their rate too.
+
+## 2026-12-06 — Cut-off answers at 10 plans per call: a higher length limit, checked before the A9 freeze (before any run)
+
+**Decision (the user, in chat, 2026-12-06):** "Test a higher limit" (offered against fewer plans per call).
+
+**The limit tested: `max_tokens` 65,536** (twice 32,768). Chosen from the API, not from results: it is the largest power of two all three search models accept. Probed with a one-word prompt on 2026-12-06: GLM-5.3 and DeepSeek accept 65,536, 131,072 and 262,144; Sarvam 105B rejects 131,072 (its context window is 128,000 tokens, prompt included). The longest prompt so far is ~21k tokens, so 65,536 + prompt fits Sarvam's window. Same value for all models; `reasoning_effort` stays `low`.
+
+**For reference (measured before this check, A8 llm stage, 1,872 DeepSeek calls at 32,768):** reply length percentiles 25/50/75/90 = 20.6k / 26.0k / 32.8k (cap) / 32.8k (cap); 27.7% of calls are at the cap.
+
+**The check (`a8_pilot.py --stage tokens10`, output `tokens10_p2`):** GLM-5.3, DeepSeek and Sarvam 105B × the 3 val families × 2 magnitudes × seed 0, pool v2, plain, 300 verifier calls, 10 plans per call, no refinement, `reasoning_effort: low`, `max_tokens: 65536`. 18 runs, ₹400 spend guard per run (worst case ≈ ₹7.2k ≈ $77). It also serves as the pending 10-plan token check of GLM-5.3 and Sarvam. It runs after the A8 llm stage ends (one experiment at a time).
+
+**Rule, fixed now:**
+1. If every model has ≤ 20% unreadable answers at 65,536 and the projected total stays ≤ $2.5k: C2 (and the rest of the 10-plan runs) use `max_tokens` 65,536.
+2. If any model has > 20% unreadable answers at 65,536: C2 uses 5 plans per call at 65,536 (the user's other option), with the same check repeated at 5 plans before the freeze.
+3. If 65,536 would push the projected total above $2.5k: keep 32,768, and cut-offs count as wasted calls.
+
+**Disclosed:** the A8 llm stage (variance runs for the power analysis) ran at 32,768. If C2 runs at 65,536, its variance estimate comes from a slightly different setting; reported in A9.
