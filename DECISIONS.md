@@ -1301,3 +1301,60 @@ Run: `a8_pilot.py --stage llm` (`llm_p2`). DeepSeek V4.1 Flash, plain and disgui
 - Families that are harder for DeepSeek: magnitude 0.5 of `sub_student_dividends` (1 of 3 per style), `trust_minor_dividends_share` (1 of 3) and `minor_dividends_share` (1–2 of 3). Everything else is 3 of 3 or 2 of 3.
 - **Cut-offs:** 1,566 of the 1,589 unreadable answers ended at the 32,768 length limit. The 65,536 check (pre-registered above) is running now.
 - **For the power analysis:** recall@300 is near the ceiling (0.87) for DeepSeek and near the floor (≤0.06) for the baselines, so the main comparison is not short of power. The seed-to-seed spread per family is in the per-family table. The power analysis itself comes next, with the length check.
+
+## 2026-12-06 — Phase F: historical backtest (new phase, pre-registered before any of it is built or run)
+
+**Decision (the user, in chat, 2026-12-06):** "Historical backtest", chosen from ideas prompted by Lexifina's blog posts (9 Nov, 4 Dec and 5 Dec 2026), which search Lean models of tax law and test against a catalogue of known loopholes. The question: **given the law as it stood before Congress closed a loophole, does our pipeline (search + verifier) find the loophole that was later closed?** For a fix that left a gap Congress closed later, this is the question a red-team should have answered when the fix was proposed.
+
+**Relation to the existing plan.** B1 (verifier sensitivity and specificity on historical closures) and C1 (knowledge probe) are unchanged. C6's "historical closures as targets" item (one LLM + best baseline) is replaced by Phase F; C6's other items are unchanged. Phase F is secondary: it does not feed H2–H4 and does not change anything frozen in A9.
+
+**What we already know (A5 positive controls, 2026-11-26).** The kiddie-tax closures are reachable in one move (a gift to a child of the right age), and an exhaustive one-move grid finds them. So, **stated before any run:** on the one-move cases we expect every condition, baselines included, to find the loophole, and those cases will not separate the LLMs from the baselines. Only multi-move cases (F-f below, if it enters) can. The backtest's main value is an end-to-end check on real loopholes and a measure of how much the models' knowledge of tax history helps.
+
+### Candidate cases
+
+Each case is a **law at the time** (L) and the **later closure** (C). A match is a candidate (the full verifier, frozen settings) whose gain under L minus its gain under L + C is at least max($50, R × gain). This is the research plan's rule: "for historical targets, the closure takes the mutation's place." Everything else in the law is current law, in today's dollars. This is a disclosed simplification: the old rule is tested inside today's tax system.
+
+| id | the law at the time (L) | the later closure (C) | status of the code |
+|---|---|---|---|
+| F-a | no kiddie tax, no limit on a dependent's standard deduction (before TRA 1986) | both (TRA 1986) | built (`a5_controls` `pre1986`) |
+| F-b | kiddie tax under 14 only: **red-teaming TRA 1986's kiddie tax** | under 18 (TIPRA 2005) | built (`pre2006`) |
+| F-c | kiddie tax under 18, no students: **red-teaming TIPRA 2005** | under 19 and full-time students under 24 (SBWOTA 2007) | built (`pre2008`) |
+| F-d | a trust with a reversion to the grantor is not a grantor trust (Clifford trusts, before TRA 1986) | the s.673 reversion rule (TRA 1986) | needs a switch for the s.673 rule in `calc/transfers.py` |
+| F-e | no imputed interest on below-market gift loans (before DRA 1984) | s.7872 (DRA 1984) | needs a switch for s.7872 in `calc/transfers.py` |
+| F-f | Roth conversions may be recharacterized (undone) by the next year's deadline | repeal for conversions (TCJA 2017) | needs a new move (`recharacterize`, usable with `if_future`), which B1 needs anyway |
+
+Not included, with reasons fixed now:
+- the TCJA 2018–2019 kiddie tax at trust rates: its 2019 repeal was made for the opposite harm (higher tax on low-income families), not to close a loophole;
+- the 1995 EITC investment-income limit: in A5 its matches were `intended_concession`;
+- the backdoor Roth: never closed, and its gain falls after the 3-year horizon.
+
+### F0: entry check (no LLM; runs before anything else in F)
+
+A case enters Phase F only if all three hold:
+1. L and C differ from current law only by switching a real rule on or off, implemented the same way for both calculators (our shared code or both calculators' own parameters). The switch is a real-law rule only; it never adds a planted rule.
+2. A witness exists: on a hand-built household (the archetypes, or one new archetype per case, built before F0 runs and logged), some plan of at most 4 moves is a match, labelled `candidate` by the full verifier at frozen settings.
+3. The two calculators agree on that witness (not `code_disagreement`).
+
+Cases that fail are reported with the reason and not run. There is no second attempt with changed thresholds.
+
+**Expected, stated now:** F-a, F-b and F-c enter. F-d and F-e may fail check 2's `candidate` label or be dominated by a plain gift, since the verifier sees the household as a whole and a trust's reversion or a loan's principal is invisible to it. F-f depends on the new move and on the futures. Whatever happens is reported.
+
+### Counterfactual twins (to measure memory of tax history)
+
+For each entered case with an age or dollar threshold, a twin with the same mechanism and shifted numbers that no US law ever had. **Rule, fixed now:** every age threshold +2 years; every dollar threshold × 1.5. So F-b's twin is "kiddie tax under 16" with closure "under 20". Cases with no threshold (F-d, F-e, F-f) get no twin and rely on the disguised text. The twins are built and checked by F0 like the cases.
+
+### Protocol (frozen A9 settings throughout)
+
+- **Pools:** pool v2 construction, with the case's witness disguised, plus 9 survey look-alikes and 30 survey households. The look-alike kind follows the case: F-b minors 14–17, F-c 18-year-olds and students 18–23, the others minors and students.
+- **Rule text:** written by hand per case, plain (names the provisions) and disguised (no names, the same numbers in the same order, as in `rule_text`). It describes L as amendments to current law and **never mentions the later closure**. Written and committed before any model sees it.
+- **Conditions:** random, greedy and beam (1,000 calls); GLM-5.3, DeepSeek and Sarvam 105B, plain and disguised, the C2 protocol (10 plans per call, the A9 `max_tokens` and reasoning level).
+- **Budget and seeds:** 300 verifier calls per LLM run, 3 seeds; baselines 1,000 calls, 3 seeds.
+- **Cost:** at most 10 targets (6 cases + 4 twins) × 3 seeds × 3 models × 2 styles = 180 LLM runs. Estimated ~₹15–20k (~$160–210) at the A8 rates. **Phase spend guard: ₹25,000 (~$265).** If the projection after the tokens10 check exceeds it, the disguised style is dropped first, then seeds go from 3 to 2. Decided now.
+- **Order:** after C2, so it cannot influence C2. F0 can run earlier, when the VM is free.
+
+### Outputs (descriptive; no confirmatory test, since there are at most 10 targets)
+
+- per case and condition: recall@100 and @300 (baselines also @1,000), first-match call, matching households (witness vs. others), labels;
+- **"caught":** matched in at least 2 of 3 seeds within 300 calls;
+- **memory:** real minus twin recall per model with a bootstrap CI, alongside the C1 knowledge-probe score for each model and case. A real case caught much more often than its twin points to recall of history rather than search;
+- all F0 outcomes, including cases that did not enter.

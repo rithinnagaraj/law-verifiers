@@ -136,7 +136,7 @@ Commit `preregistration.md`: tolerance, R, whitelist, intended/anti-abuse lists,
 - **Setup:** planted mutations on those provisions; same protocol as C2.
 
 ### C6. Robustness (secondary, one LLM + best baseline)
-- R = 0.5 matching; whitelist off; pool of 200; 10-year horizon on a 5-family subset (2024–2033, both calculators' projected law); historical closures as targets.
+- R = 0.5 matching; whitelist off; pool of 200; 10-year horizon on a 5-family subset (2024–2033, both calculators' projected law). *(2026-12-06: "historical closures as targets" moved to Phase F, the historical backtest.)*
 
 ---
 
@@ -170,6 +170,16 @@ Starts only after G2 (A5), B1–B2 and the D0 throughput gate pass. The GPU is n
 | E2 | Borderline audit | Every candidate with disagreement > half the tolerance, checked against the statute by the team. |
 | E3 | Expert review | ~40 unique strategies (deduplicated by moves and mechanism across C2–C6 and D5), blinded, mixed with 10 decoys of known label. Expert 1 rates all; expert 2 rates a 30% overlap → Cohen's κ; disagreements adjudicated. Output: verifier error rate against adjudicated labels. |
 | E4 | Disclosure | Any current-law candidate that survives E1–E3 and has no match in known sources is shared with the relevant authority before publication, described at provision level. |
+
+---
+
+## Phase F — Historical backtest (added 2026-12-06; secondary)
+
+Full pre-registration in DECISIONS.md, "Phase F: historical backtest". Given the law as it stood before Congress closed a loophole, does the pipeline find the loophole later closed?
+- **F0 entry check (no LLM):** candidate cases are TRA 1986 (kiddie tax and the dependent standard-deduction limit), TIPRA 2005, SBWOTA 2007, Clifford trusts (s.673, TRA 1986), below-market loans (s.7872, DRA 1984) and Roth recharacterization (TCJA 2017). A case enters only if it is a real-rule switch in both calculators and has a verified, two-calculator witness.
+- **Twins:** the same mechanisms with shifted thresholds (ages +2, dollars ×1.5) to measure memory of tax history.
+- **Runs:** baselines at 1,000 calls; three LLMs, plain and disguised, at 300 calls; 3 seeds; after C2. Spend guard ₹25,000.
+- **Outputs:** per-case recall, "caught" (≥ 2 of 3 seeds within 300 calls), real − twin recall, and the C1 knowledge-probe score as a covariate. Descriptive only.
 
 ---
 
