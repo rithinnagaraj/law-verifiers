@@ -38,8 +38,10 @@ MID_MODEL = "deepseekv4.1-flash-1017"
 JUDGE_MODEL = "gemma4"
 
 # Search-model settings (DECISIONS 2026-12-04, "Reasoning setting"): the
-# same for every search model; max_tokens covers reasoning.
-SEARCH_PARAMS = {"reasoning_effort": "low", "max_tokens": 32768}
+# same for every search model; max_tokens covers reasoning. max_tokens
+# raised from 32,768 to 65,536 for every later run (DECISIONS 2026-12-06,
+# "Length check ... result"); the A8 token check and llm stage ran at 32,768.
+SEARCH_PARAMS = {"reasoning_effort": "low", "max_tokens": 65536}
 
 
 def cost_inr(model: str, prompt: int, cached: int, completion: int) -> float:

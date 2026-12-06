@@ -1385,3 +1385,15 @@ Run: `a8_pilot.py --stage tokens10` (`tokens10_p2`), as pre-registered: 3 models
   - **Total: ~$3.0–3.2k**, above $2.5k. GLM-5.3 at 10 plans per call (~10k output tokens per call) is two-thirds of it.
 - Rule 3 (keep 32,768 if 65,536 pushes the total over) does not apply as written: 65,536 lowers the cost. **So `max_tokens` 65,536 is adopted** for every 10-plan run (C2 and the rest). It is better on both counts the rules use.
 - **Over budget at either limit: a decision for the user.** The plan's pre-registered cut order (experiment plan, "LLM spend") starts with "(1) seeds 5 → 3". That brings the projection to ~$2.3k. The seed count is also an output of the A8 power analysis. Asked in chat; nothing is cut until the user answers.
+
+**Budget decision (the user, in chat, 2026-12-06):** "Cut seeds to 3." The plan's pre-registered cut order, step (1), is applied: **every LLM condition planned at 5 seeds runs at 3** (C2, C4, B3; C6 and C5 follow the same seed count). Projection at 3 seeds:
+- C2 + C4: $1.08k
+- B3: $0.27k
+- C5: ≤ $0.18k
+- C6: $0.31k
+- E1: ~$0.1k
+- already spent: ~$0.17k
+- Phase F: ~$0.16k
+- **Total: ~$2.3k**, within $2.5k.
+
+The A8 power analysis reports the power at 3 seeds. If it shows H2 or H3 underpowered at 3, that is stated in A9; it does not reopen the budget without the user. Baseline conditions (CPU only) keep 5 seeds where the plan says 5. Steps (2)–(5) of the cut order are not applied. `llm.client.SEARCH_PARAMS` now carries `max_tokens` 65,536 for every later run.
