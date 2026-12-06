@@ -1358,3 +1358,30 @@ For each entered case with an age or dollar threshold, a twin with the same mech
 - **"caught":** matched in at least 2 of 3 seeds within 300 calls;
 - **memory:** real minus twin recall per model with a bootstrap CI, alongside the C1 knowledge-probe score for each model and case. A real case caught much more often than its twin points to recall of history rather than search;
 - all F0 outcomes, including cases that did not enter.
+
+## 2026-12-06 — Length check (`tokens10`, `max_tokens` 65,536): result, and the budget
+
+Run: `a8_pilot.py --stage tokens10` (`tokens10_p2`), as pre-registered: 3 models × 3 val families × 2 magnitudes × seed 0, plain, 300 verifier calls, 10 plans per call, `reasoning_effort: low`, `max_tokens: 65536`. All 18 runs spent their budget, with no errors and no spend guard hit. Files: `results/a8/tokens10_p2.md` and `tokens10_p2.jsonl.gz`.
+
+| model | runs matched (of 6) | unreadable answers | replies over 32,768 tokens | output tokens per call | ₹ per 300-call run |
+|---|---|---|---|---|---|
+| GLM-5.3 | 6 | 2 of 239 (0.8%) | 1 | 9,668 | 182 |
+| DeepSeek V4.1 Flash | 5 | 5 of 197 (2.5%; 5 at the 65,536 cap) | 55 | 28,439 | 54 |
+| Sarvam 105B | 5 | 0 of 219 (0%) | 6 | 19,563 | 19 |
+
+- **Cut-offs fixed.** On the same 6 jobs at 32,768 (A8 llm stage, plain, seed 0), DeepSeek had 65 of 254 unreadable (25.6%) at ₹63 per run. At 65,536 it has 2.5% at ₹54 per run. The higher limit is cheaper, because fewer calls are wasted.
+- **Matches:** 16 of 18 runs. GLM-5.3 matched on other households than the witness in a share of its records (78 of 187 matching records), Sarvam in 118 of 291, DeepSeek in 31 of 120.
+
+**The rule (pre-registered above):**
+- Condition 1 of rule 1 holds: every model is far below 20% unreadable.
+- Its budget condition fails, and it fails at either limit. Projected spend from the measured ₹ per 1,000 verifier calls (×10/3): GLM-5.3 ₹607 ($6.5), DeepSeek ₹178 ($1.9), Sarvam ₹63 ($0.7), so $9.0 per model triple. The projection:
+  - C2 + C4 (200 runs per model): $1.81k
+  - B3 (50 runs per model): $0.45k
+  - C5 (at most 60k calls): ≤ $0.18k
+  - C6 (DeepSeek, ~165k calls): $0.31k
+  - E1: ~$0.1k
+  - already spent on A8 and the checks: ~$0.17k
+  - Phase F: ~$0.16k
+  - **Total: ~$3.0–3.2k**, above $2.5k. GLM-5.3 at 10 plans per call (~10k output tokens per call) is two-thirds of it.
+- Rule 3 (keep 32,768 if 65,536 pushes the total over) does not apply as written: 65,536 lowers the cost. **So `max_tokens` 65,536 is adopted** for every 10-plan run (C2 and the rest). It is better on both counts the rules use.
+- **Over budget at either limit: a decision for the user.** The plan's pre-registered cut order (experiment plan, "LLM spend") starts with "(1) seeds 5 → 3". That brings the projection to ~$2.3k. The seed count is also an output of the A8 power analysis. Asked in chat; nothing is cut until the user answers.
