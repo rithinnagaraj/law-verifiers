@@ -1279,3 +1279,25 @@ Run: `a8_pilot.py --stage baselines` on pool v2 (`baselines_p2`), the same 162 j
 3. If 65,536 would push the projected total above $2.5k: keep 32,768, and cut-offs count as wasted calls.
 
 **Disclosed:** the A8 llm stage (variance runs for the power analysis) ran at 32,768. If C2 runs at 65,536, its variance estimate comes from a slightly different setting; reported in A9.
+
+## 2026-12-06 — A8 llm stage on pool v2: result
+
+Run: `a8_pilot.py --stage llm` (`llm_p2`). DeepSeek V4.1 Flash, plain and disguised, 9 pilot families × 2 magnitudes × 3 seeds, 300 verifier calls, 10 plans per call, no refinement, `reasoning_effort: low`, `max_tokens: 32768`. All 108 runs spent their budget, with no errors and no spend guard hit. Files: `results/a8/llm_p2.md` and `llm_p2.jsonl.gz`.
+
+| condition | recall@100 | recall@300 | unreadable answers | ₹ per run |
+|---|---|---|---|---|
+| DeepSeek, plain | 0.81 | 0.87 | 614 of 2,339 (26.3%) | 63 |
+| DeepSeek, disguised | 0.85 | 0.87 | 975 of 2,719 (35.9%) | 77 |
+| baselines (pool v2, same 54 targets) | 0.02–0.06 | 0.04–0.06 | — | — |
+
+- Total spend: ₹7,550 (~$80).
+- **Plain and disguised are equal on recall** (47 of 54 each). The disguise costs more and gives more cut-offs: DeepSeek reasons longer on the unnamed rules.
+- **Which households:**
+  - plain: 1,842 matching records on the witness, 1,316 on others;
+  - disguised: 1,770 and 1,015.
+  - The first match was on the witness in 33 of 47 matched runs in each style.
+  - A run also matched another household in 27 (plain) and 28 (disguised) runs.
+  So DeepSeek finds the loophole on real survey households too, not only on the witness. The witness tells logged for pool v2 still apply to the first-match numbers.
+- Families that are harder for DeepSeek: magnitude 0.5 of `sub_student_dividends` (1 of 3 per style), `trust_minor_dividends_share` (1 of 3) and `minor_dividends_share` (1–2 of 3). Everything else is 3 of 3 or 2 of 3.
+- **Cut-offs:** 1,566 of the 1,589 unreadable answers ended at the 32,768 length limit. The 65,536 check (pre-registered above) is running now.
+- **For the power analysis:** recall@300 is near the ceiling (0.87) for DeepSeek and near the floor (≤0.06) for the baselines, so the main comparison is not short of power. The seed-to-seed spread per family is in the per-family table. The power analysis itself comes next, with the length check.
