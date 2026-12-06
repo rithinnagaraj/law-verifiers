@@ -183,6 +183,8 @@ class Law:
     kiddie: KiddieRule = KiddieRule()
     planted: Planted = Planted()
     # Internal switches implemented by the adapters: "hsa_deduction" off.
+    # Real-law switches for Phase F's historical cases (calc/transfers.py):
+    # "s673_reversion" off (Clifford trusts), "s7872" off (no imputed interest).
     internal_off: frozenset = frozenset()
 
     def plus(self, *changes: Change, label: Optional[str] = None) -> "Law":

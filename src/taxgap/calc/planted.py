@@ -328,6 +328,6 @@ def apply_law(hh: Household, law: Law) -> Household:
     interest paid), the planted attribution rules, then s.7872's imputed
     interest (`transfers.post`, on the borrower's income after attribution).
     `hh` itself when nothing applies."""
-    h, loans = transfers.pre(hh)
+    h, loans = transfers.pre(hh, s673="s673_reversion" not in law.internal_off)
     h = attribute_gifts(h, law)
-    return transfers.post(h, loans)
+    return transfers.post(h, loans, s7872="s7872" not in law.internal_off)

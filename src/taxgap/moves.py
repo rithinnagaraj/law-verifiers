@@ -476,10 +476,61 @@ def check(hh: Household, moves: list, years: Optional[list] = None) -> None:
                 raise MoveError(f"move {i}: depends on a future not known until {reveal}")
 
 
+RECHARACTERIZE = "recharacterize"
+
+
+def _rechar_check(moves: list, years: list) -> None:
+    """Static checks of `recharacterize` moves (Phase F, case F-f; not in
+    MOVES, so not in the C2 vocabulary): {"op": "recharacterize", "person",
+    "amount", "year"}. It undoes (part of) that person's Roth conversion of
+    the year before: the conversion is treated as never made (s.408A(d)(6)
+    before TCJA 2017). The moves of one year may not undo more than was
+    converted the year before."""
+    want: dict = {}
+    for i, m in enumerate(moves):
+        if m.get("op") != RECHARACTERIZE:
+            continue
+        if set(m) - {"op", "person", "amount", "year", "if_future"}:
+            raise MoveError(f"move {i} (recharacterize): unexpected arguments")
+        y = int(m.get("year", years[0]))
+        key = (m.get("person"), y - 1)
+        want[key] = want.get(key, 0.0) + _amount(m.get("amount"))
+    for (pid, y0), amt in want.items():
+        conv = sum(_amount(m.get("amount")) for m in moves if m.get("op") == "roth_convert" and m.get("person") == pid and int(m.get("year", years[0])) == y0)
+        if conv <= 0:
+            raise MoveError(f"recharacterize: no Roth conversion by {pid} in {y0}")
+        if amt > conv + 1e-6:
+            raise MoveError(f"recharacterize: more than {pid} converted in {y0}")
+
+
+def _rechar_apply(moves: list, future: Optional[Future], first: int) -> list:
+    """The moves of `future` with recharacterizations applied: each one that
+    happens in this future lowers the person's conversions of the year
+    before (pro rata) and is then dropped."""
+    if not any(m.get("op") == RECHARACTERIZE for m in moves):
+        return moves
+    out = [dict(m) for m in moves]
+    for m in moves:
+        if m.get("op") != RECHARACTERIZE:
+            continue
+        cond = m.get("if_future")
+        if cond is not None and (future is None or future.name not in ([cond] if isinstance(cond, str) else list(cond))):
+            continue
+        pid, y0 = m["person"], int(m.get("year", first)) - 1
+        conv = [c for c in out if c.get("op") == "roth_convert" and c.get("person") == pid and int(c.get("year", first)) == y0]
+        tot = sum(float(c["amount"]) for c in conv)
+        f = 1.0 - float(m["amount"]) / tot
+        for c in conv:
+            c["amount"] = round(float(c["amount"]) * f, 2)
+    return [m for m in out if m.get("op") != RECHARACTERIZE and not (m.get("op") == "roth_convert" and float(m["amount"]) <= 0.005)]
+
+
 def years_of(hh: Household, moves: list, future: Optional[Future], years: Optional[list] = None) -> list[Household]:
     """The household of each tax year of the horizon in `future`."""
     years = years or horizon(hh)
     check(hh, moves, years)
+    _rechar_check(moves, years)
+    moves = _rechar_apply(moves, future, years[0])
     state = hh.copy()
     state.futures = []
     out = []

@@ -32,10 +32,13 @@ def has_transfers(hh: Household) -> bool:
     return any(a.loan_from is not None or a.trust_from is not None for p in hh.people.values() for a in p.assets)
 
 
-def pre(hh: Household):
+def pre(hh: Household, s673: bool = True):
     """(household, loans): grantor-trust parts moved to the grantor and loan
     interest paid booked to lenders (a copy; `hh` itself when there are no
-    loans or trusts), and {(lender, borrower): [principal, forgone]}."""
+    loans or trusts), and {(lender, borrower): [principal, forgone]}.
+    `s673=False` (Phase F, the law before TRA 1986: a Clifford trust) makes a
+    trust with a reversion a simple trust; a trust for the grantor's spouse
+    (s.677(a), older) stays a grantor trust."""
     if not has_transfers(hh):
         return hh, {}
     out = hh.copy()
@@ -44,7 +47,7 @@ def pre(hh: Household):
     moves = []
     for pid, p in out.people.items():
         for a in p.assets:
-            if a.trust_from is not None and (a.trust_reversion or out.spouse_of(a.trust_from) == pid):
+            if a.trust_from is not None and ((s673 and a.trust_reversion) or out.spouse_of(a.trust_from) == pid):
                 moves.append((pid, a.trust_from, a))
             if a.loan_from is not None:
                 r = rate if a.loan_rate is None else a.loan_rate
@@ -63,8 +66,11 @@ def net_investment_income(p) -> float:
     return max(p.interest + p.dividends + p.ltcg + other - p.loan_free, 0.0)
 
 
-def post(hh: Household, loans: dict) -> Household:
-    """The household with s.7872's imputed interest booked to lenders."""
+def post(hh: Household, loans: dict, s7872: bool = True) -> Household:
+    """The household with s.7872's imputed interest booked to lenders.
+    `s7872=False` (Phase F, the law before DRA 1984): no imputed interest."""
+    if not s7872:
+        return hh
     add: dict = {}
     for (lender, borrower), (principal, forgone) in loans.items():
         if forgone <= 0:
